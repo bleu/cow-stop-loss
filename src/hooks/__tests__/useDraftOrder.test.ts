@@ -279,7 +279,7 @@ describe("Supported stop loss draft creation", () => {
       jest.mocked(publicClientsFromIds[8453].getBlock).mockResolvedValue({
         number: BigInt(100),
         timestamp: BigInt(3602),
-      } as Awaited<ReturnType<(typeof publicClientsFromIds)[1]["getBlock"]>>);
+      } as Awaited<ReturnType<(typeof publicClientsFromIds)[8453]["getBlock"]>>);
 
       const draft = useDraftOrder
         .getState()

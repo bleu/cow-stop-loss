@@ -12,7 +12,7 @@ import { createStopLossPlacement } from "#/lib/stopLossPlacement";
 import { OrderStatus } from "#/lib/types";
 
 const account = "0x1111111111111111111111111111111111111111";
-const scope = { account, chainId: 1 } as const;
+const scope = { account, chainId: 8453 } as const;
 const prepared: PreparedPlacement = {
   ...scope,
   owner: "0x4444444444444444444444444444444444444444",
@@ -65,7 +65,7 @@ const repairWork = {
   target: BigInt(1),
   transaction: {
     account: prepared.account,
-    chainId: 1 as const,
+    chainId: 8453 as const,
     to: prepared.draft.tokenSell.address,
     data: "0x" as const,
     value: BigInt(0),
@@ -100,7 +100,7 @@ test("blocks placement while a persisted repair approval is unresolved", async (
 });
 
 test("persists placement transaction identity before its receipt wait finishes", async () => {
-  const client = publicClientsFromIds[1];
+  const client = publicClientsFromIds[8453];
   const transactionHash = `0x${"cd".repeat(32)}` as const;
   jest.spyOn(client, "getTransaction").mockResolvedValue({
     from: account,
@@ -209,7 +209,7 @@ function apiOrder(overrides: Partial<StopLossOrder> = {}): StopLossOrder {
   return {
     id: "indexed-order",
     parentId: "api-event-123",
-    chainId: 1,
+    chainId: 8453,
     owner: "0x4444444444444444444444444444444444444444",
     hash: `0x${"bb".repeat(32)}`,
     status: OrderStatus.FULFILLED,
@@ -769,7 +769,13 @@ test("confirmed funding snapshots stay isolated from other wallets and chains", 
     ...prepared,
     account: "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as const,
   };
-  const otherChain = { ...prepared, chainId: 100 as const };
+  // Only Base (8453) is a configured ChainId in this Stocks Maxxing demo, but
+  // this test is checking the in-memory tracking map's key isolation itself
+  // (account, chainId) pair, not chain configuration - the cast is deliberate.
+  const otherChain = {
+    ...prepared,
+    chainId: 100 as unknown as PreparedPlacement["chainId"],
+  };
   const adapter = { send: async () => ({ id: "request" }) };
   await Promise.all([
     placement.submit(prepared, "setup", adapter),
@@ -832,7 +838,7 @@ test("local rows are pending until verified, then Open without an API detail lin
     source: "local",
     canLink: false,
     status: OrderStatus.OPEN,
-    chainId: 1,
+    chainId: 8453,
     owner: prepared.owner,
     hash: prepared.paramsHash,
     sellAmount: BigInt("1000000000000000000"),
@@ -1129,7 +1135,7 @@ test("repeated API entries with different event ids produce one canonical row", 
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     source: "api",
-    chainId: 1,
+    chainId: 8453,
     owner: prepared.owner,
     hash: prepared.paramsHash,
   });

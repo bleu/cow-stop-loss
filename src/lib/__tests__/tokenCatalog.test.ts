@@ -95,8 +95,7 @@ it.each(configuredChainIds)(
     expect(publicClientsFromIds[chainId].chain?.id).toBe(chainId);
     expect(new URL(RPC_PROVIDERS[chainId]).protocol).toBe("https:");
     expect(new URL(COW_API_URL_BY_CHAIN_ID[chainId]).protocol).toBe("https:");
-    if (chainId !== 4663)
-      expect(Number(networkIdFor(networkFor(chainId)))).toBe(chainId);
+    expect(Number(networkIdFor(networkFor(chainId)))).toBe(chainId);
     expect(getExplorerOrderLink(chainId, "0x1234")).not.toContain("undefined");
   },
 );
@@ -184,7 +183,6 @@ it.each(configuredChainIds)(
       expectedSells[chainId as keyof typeof expectedSells].sort(),
     );
     expect(new Set(addresses).size).toBe(addresses.length);
-    if (chainId === 1) expect(sellTokens.length).toBeGreaterThanOrEqual(5);
     for (const { token } of sellTokens) {
       expect(token.address.toLowerCase()).not.toBe(
         buyToken.token.address.toLowerCase(),

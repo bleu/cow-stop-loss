@@ -15,7 +15,7 @@ import type { PlacementRecord } from "../stopLossPlacement";
 
 const account = "0x1111111111111111111111111111111111111111" as Address;
 const other = "0x2222222222222222222222222222222222222222" as Address;
-const scope = { account, chainId: 100 as const };
+const scope = { account, chainId: 8453 as const };
 const prepared = {
   ...scope,
   owner: other,
@@ -40,7 +40,7 @@ const record = {
   transactions: {},
 } as PlacementRecord;
 const order = {
-  chainId: 100,
+  chainId: 8453,
   owner: other,
   hash: "0xABC",
   status: "open",
@@ -539,7 +539,7 @@ test("only verified setup confirmation emits order confirmed with canonical key"
   expect(h.sdk.capture).toHaveBeenCalledWith(
     "stop_loss_order_confirmed",
     expect.objectContaining({
-      order_key: "100:0x2222222222222222222222222222222222222222:0xabc",
+      order_key: "8453:0x2222222222222222222222222222222222222222:0xabc",
     }),
   );
 });
@@ -548,7 +548,7 @@ test("open views filter expired/closed rows, dedupe account/session, and qualify
   const h = harness();
   await h.accept();
   expect(orderAnalyticsKey(order)).toBe(
-    "100:0x2222222222222222222222222222222222222222:0xabc",
+    "8453:0x2222222222222222222222222222222222222222:0xabc",
   );
   h.analytics.openOrdersViewed(account, []);
   h.analytics.openOrdersViewed(

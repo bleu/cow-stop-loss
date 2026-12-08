@@ -26,7 +26,7 @@ const token: IToken = {
   symbol: "TEST",
   decimals: 18,
 };
-const input = { chainId: 1 as ChainId, tokenSell: token, sellAmount: "1" };
+const input = { chainId: 8453 as ChainId, tokenSell: token, sellAmount: "1" };
 
 function wrapper({ children }: PropsWithChildren) {
   return (
@@ -50,7 +50,7 @@ it("checks the exact atomic sell amount before allowing review", async () => {
   const { result } = renderHook(() => useOrderSizeLimit(input), { wrapper });
   expect(result.current).toBe("checking");
   expect(assertOrderSizeLimit).toHaveBeenCalledWith({
-    chainId: 1,
+    chainId: 8453,
     tokenSell: token,
     sellAmount: BigInt("1000000000000000000"),
   });
@@ -65,7 +65,7 @@ it("accepts a decimal without a leading zero", async () => {
   );
   await waitFor(() => expect(result.current).toBe("allowed"));
   expect(assertOrderSizeLimit).toHaveBeenCalledWith({
-    chainId: 1,
+    chainId: 8453,
     tokenSell: token,
     sellAmount: BigInt("500000000000000000"),
   });
@@ -102,7 +102,11 @@ it.each(["amount", "token", "decimals", "chain"])(
     await waitFor(() => expect(result.current).toBe("allowed"));
     jest.mocked(assertOrderSizeLimit).mockReturnValue(new Promise(() => {}));
     rerender({
-      chainId: field === "chain" ? 100 : 1,
+      // Only Base (8453) is configured in this demo; 100 here is a
+      // deliberately "other" cache key to prove invalidation, not a real
+      // chain switch - see the stopLossPlacement.test.ts isolation test for
+      // the same pattern.
+      chainId: (field === "chain" ? 100 : 8453) as ChainId,
       sellAmount: field === "amount" ? "2" : "1",
       tokenSell: {
         ...token,
