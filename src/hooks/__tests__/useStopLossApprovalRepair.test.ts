@@ -14,7 +14,7 @@ import type {
 import { publicClientsFromIds } from "#/lib/publicClients";
 
 const account = "0x1111111111111111111111111111111111111111";
-const scope = { account, chainId: 1 } as const;
+const scope = { account, chainId: 8453 } as const;
 const transactionHash = `0x${"cd".repeat(32)}` as const;
 const prepared: PreparedApprovalRepair = {
   ...scope,
@@ -46,13 +46,13 @@ const work: ApprovalRepairWork = {
   target: BigInt(3),
   transaction: {
     account,
-    chainId: 1,
+    chainId: 8453,
     to: prepared.draft.tokenSell.address,
     data: "0x",
     value: BigInt(0),
   },
 };
-const client = publicClientsFromIds[1];
+const client = publicClientsFromIds[8453];
 
 beforeEach(() => {
   localStorage.clear();
@@ -89,8 +89,8 @@ async function submitRepair() {
   }));
 }
 
-test("confirms a saved Robinhood approval repair from the receipt block", async () => {
-  const chainId = 4663;
+test("confirms a saved approval repair from the receipt block", async () => {
+  const chainId = 8453;
   const client = publicClientsFromIds[chainId];
   jest
     .spyOn(client, "getTransaction")
@@ -129,7 +129,7 @@ test("keeps a successful receipt pending when the allowance read throws and retr
     .mockResolvedValue(BigInt(3));
   await submitRepair();
 
-  const [pending] = await resumeStopLossApprovalRepair(account, 1);
+  const [pending] = await resumeStopLossApprovalRepair(account, 8453);
   expect(pending).toMatchObject({
     status: "pending",
     reference: { transactionHash, blockNumber: BigInt(101) },
@@ -137,7 +137,7 @@ test("keeps a successful receipt pending when the allowance read throws and retr
   });
   await expect(submitRepair()).rejects.toThrow(/already active|pending/);
 
-  const [confirmed] = await resumeStopLossApprovalRepair(account, 1);
+  const [confirmed] = await resumeStopLossApprovalRepair(account, 8453);
   expect(confirmed.status).toBe("confirmed");
   expect(confirmed.error).toBeUndefined();
   expect(read).toHaveBeenCalledTimes(2);
@@ -149,7 +149,7 @@ test("fails when the receipt-block allowance is explicitly insufficient", async 
   const read = jest.spyOn(client, "readContract").mockResolvedValue(BigInt(2));
   await submitRepair();
 
-  const [record] = await resumeStopLossApprovalRepair(account, 1);
+  const [record] = await resumeStopLossApprovalRepair(account, 8453);
 
   expect(record).toMatchObject({
     status: "failed",
@@ -169,7 +169,7 @@ test("a reverted receipt fails without checking allowance", async () => {
   const read = jest.spyOn(client, "readContract").mockResolvedValue(BigInt(3));
   await submitRepair();
 
-  const [record] = await resumeStopLossApprovalRepair(account, 1);
+  const [record] = await resumeStopLossApprovalRepair(account, 8453);
 
   expect(record).toMatchObject({
     status: "failed",
@@ -185,7 +185,7 @@ test("an unknown receipt outcome stays pending without checking allowance", asyn
   const read = jest.spyOn(client, "readContract").mockResolvedValue(BigInt(3));
   await submitRepair();
 
-  const [record] = await resumeStopLossApprovalRepair(account, 1);
+  const [record] = await resumeStopLossApprovalRepair(account, 8453);
 
   expect(record.status).toBe("pending");
   expect(read).not.toHaveBeenCalled();
@@ -203,7 +203,7 @@ test("preserves wallet rejection and does not read allowance", async () => {
     }),
   ).rejects.toBe(rejection);
 
-  const [record] = await resumeStopLossApprovalRepair(account, 1);
+  const [record] = await resumeStopLossApprovalRepair(account, 8453);
 
   expect(record).toMatchObject({
     status: "rejected",
@@ -226,7 +226,7 @@ test.each(["wallet", "settlement"] as const)(
       transactionHash,
     }));
 
-    const [record] = await resumeStopLossApprovalRepair(account, 1);
+    const [record] = await resumeStopLossApprovalRepair(account, 8453);
 
     expect(record).toMatchObject({
       status: "confirmed",
