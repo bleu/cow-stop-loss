@@ -63,35 +63,50 @@ Adapt CoW Stop Loss for Base's "Stocks Maxxing" program:
       any PR description — don't claim it passed. If a future session has a working
       `NPM_TOKEN`, run `pnpm install && pnpm exec tsc --noEmit && pnpm test:jest
       --runInBand && pnpm lint && pnpm build` before considering this branch done.
-- [ ] Network restriction: trim `src/lib/publicClients.ts` (`walletChains`,
-      `chainNames`, `DRPC_NETWORKS`, `RPC_PROVIDERS`, `publicClientsFromNames/Ids`),
-      `src/lib/chainInfo.ts` (`CHAIN_INFO`), `src/lib/chainAssets.ts` to Base only.
-      Let `tsc --noEmit` find every downstream file that still references a
-      removed chain (`satisfies Record<ChainId, ...>` patterns will force this) —
-      **except `tsc` doesn't work here (see above)**, so this trim has to be done
-      by careful manual grep/read instead of leaning on the type checker. Budget
-      extra care and re-reading for this reason.
-  - **Decision**: "only Base" is read literally — Sepolia and Robinhood are also
-    dropped, not just the other 8 mainnets. This breaks tests that use Sepolia's
-    synthetic fixed-test-feed as a safe sandbox (README: "Sepolia offers only WETH
-    into the existing 18-decimal USDC test token, with fixed test feeds"). Those
-    tests will need Base-native fixtures instead. Flagging this trade-off; proceeding
-    per literal instruction since it's all on an isolated branch.
-  - Also decide: does dropping Robinhood as a *network* mean the 33 Robinhood
-    Stock Tokens / 4 crypto sells become entirely unreachable code, or should
-    their catalog entries just become inert (chain not in `walletChains` anymore,
-    but data harmlessly stays in `tokenCatalogData.json`)? Leaning toward: don't
-    touch the Robinhood catalog data at all, just remove Robinhood from the
-    chain-selection UI/config surface — simpler, less risky, and the stale data
-    is harmless (unreachable without the chain being selectable).
-- [ ] README.md: update the chain list / "Ten mainnets..." language, and the new
-      Base-stock-token mention.
+- [x] Network restriction (on `demo/stocks-maxxing-base-only` only — see
+      "Branch split" above): `walletChains` → `[base]` in
+      `src/lib/publicClients.ts`, cascading `ChainId` to the literal `8453`.
+      Trimmed every `Record<ChainId, ...>` map that needed it: `chainAssets.ts`,
+      `chainInfo.ts` (`CHAIN_INFO`), `cowApi/api.ts`
+      (`COW_API_URL_BY_CHAIN_ID`), and `publicClients.ts`'s `chainNames`/
+      `DRPC_NETWORKS`/`RPC_PROVIDERS`/`createWalletRpcTransports`/
+      `publicClientsFromNames`/`publicClientsFromIds`. Fixed `tokenCatalog.ts`
+      to filter instead of throw (see "Branch split" above) so the untouched
+      multi-chain catalog data doesn't crash the app. Commit `d4399b5`.
+  - Deleted now-dead chain-gated code rather than leaving it broken: Sepolia's
+    ENS-resolution branch in `schema.ts` (ENS was never offered on Base either),
+    the Sepolia synthetic-test-token fixture and Ethereum/Gnosis historical-token
+    entries in `supportedTokens.ts`. Generalized `MarketHoursNotice.tsx` to drop
+    its Robinhood-only gate in favor of the already-chain-agnostic
+    `configuredRouteMarketHours` check, since Base's new Stock Tokens share the
+    same 24/5 exception and deserve the same notice.
+  - Fixed `TokenLogo.tsx`'s mainnet-fallback logo URLs (`cowprotocolTokenLogoUrl`/
+    `trustTokenLogoUrl`) by loosening their `chainId` parameter from `ChainId` to
+    plain `number` — they deliberately also get called with the literal `1`
+    (mainnet) as a last-resort fallback image source, unrelated to which chains
+    are wallet-connectable.
+  - **Still gap (not done)**: ~15 test files under `src/**/__tests__` import the
+    now-removed multi-chain exports (`robinhood`, `plasma`, `mainnet`, `gnosis`,
+    etc. from `publicClients.ts`) — see the full list captured via: `grep -rl
+    "from .*publicClients" src --include="*.test.ts*" | xargs grep -l
+    "robinhood\|plasma\|mainnet\|gnosis\|arbitrum\|avalanche\|bsc\|linea\|sepolia"
+    -i`. These will fail to compile/run as-is. NOT fixed this session — no
+    working `tsc`/`jest` here to verify changes against 15 files safely (see TS
+    gap below); this is the single most important next step.
+- [x] README.md / docs/supported-networks.md: added a Base-only demo banner at
+      the top (not a full rewrite — the rest of supported-networks.md still
+      accurately documents the multi-chain `main` app for context). Commit
+      `d4399b5`.
 - [ ] Run full check suite and fix fallout: `python3 -m unittest discover -s scripts
-      -p 'test_catalog*.py'` (works here), `pnpm exec tsc --noEmit`, `pnpm
-      test:jest --runInBand`, `pnpm lint`, `pnpm build` (none of these work in
-      this sandbox — see TS/Jest gap above; try again if a future session has
-      `NPM_TOKEN`, otherwise rely on careful manual review).
-- [ ] Final review pass before calling it done.
+      -p 'test_catalog*.py'` (works here, already passing), `pnpm exec tsc
+      --noEmit`, `pnpm test:jest --runInBand`, `pnpm lint`, `pnpm build` (none
+      of these work in this sandbox — no `NPM_TOKEN` for the private `@bleu/ui`
+      package, confirmed by trying `NPM_TOKEN=dummy pnpm install`: everything
+      else installs, only `@bleu/ui` 401s. Try again if a future session has a
+      real token; otherwise the next step has to be careful manual test-file
+      editing plus re-reading, same discipline as the production-code pass above).
+- [ ] Final review pass before calling it done, once the test files are fixed
+      and (ideally) actually run.
 
 ## Why this isn't just data entry (read before touching the oracle code)
 
@@ -201,6 +216,43 @@ Overlap with Robinhood's 33-token list: AAPL, AMD, AMZN, COIN(excluded), CRCL,
 GOOGL, INTC, META, MSFT, MSTR, NVDA, ORCL, PLTR, SNDK, SPCX, TSLA already exist on
 Robinhood too. Base-exclusive additions here: NFLX, ANT (Anthropic), NOW
 (ServiceNow) — not in Robinhood's list.
+
+## Branch split (2026-12-08)
+
+User decided: network restriction should **hide, not delete** the other
+chains' reviewed catalog data, and must happen on a **separate, throwaway
+branch that will never merge to main** — `feat/stocks-maxxing-base` (the
+stock-token work) stays mergeable/clean; `demo/stocks-maxxing-base-only`
+(branched from it) carries the Base-only network restriction on top. If you're
+reading this from `demo/stocks-maxxing-base-only`, that's expected. If you're
+on `feat/stocks-maxxing-base` and see network-restriction changes, something
+went wrong — they don't belong there.
+
+### What "hide, don't delete" meant architecturally
+
+`ChainId` (in `src/lib/publicClients.ts`) is derived from `walletChains`,
+which is now `[base]` — so `ChainId` is now the single literal type `8453`.
+That cascades correctly through every `satisfies Record<ChainId, ...>` map
+(chainNames, DRPC_NETWORKS, RPC_PROVIDERS, publicClientsFromNames/Ids,
+CHAIN_INFO, CHAIN_ASSETS, COW_API_URL_BY_CHAIN_ID) — all trimmed to Base-only,
+done.
+
+The one place narrowing `ChainId` would have been actively destructive:
+`src/lib/tokenCatalog.ts` processes `data.tokens` from `src/lib/
+tokenCatalogData.json` **unconditionally at module load**, for every chain in
+that file — including the 33 Robinhood Stock Tokens and ~230 other reviewed
+approvals on 8 other mainnets, none of which I'm deleting. The original code
+called `catalogChainId()`, which **threw** for any chain not in
+`isConfiguredChainId` — i.e. it would have crashed the whole app at import
+time the moment `ChainId` narrowed. Fixed by filtering (`.filter((token) =>
+isConfiguredChainId(token.chainId))` before the `TOKEN_CATALOG` map, and an
+early `continue` in the oracle-building loop) instead of asserting — that
+data is now correctly treated as "present but not configured," not an error.
+`USD_TOKENS` shrank to just `{8453: ...}` since `ChainId` no longer needs the
+other 10 keys.
+
+Don't re-litigate this split if resuming cold: it was a deliberate choice,
+confirmed with the user, not a shortcut.
 
 ## Pipeline internals read so far (2026-12-07) — don't re-read these cold
 
