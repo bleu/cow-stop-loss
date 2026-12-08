@@ -7,6 +7,12 @@ import {
   isSupportedChainId,
   robinhood,
 } from "./publicClients";
+
+// Chains with a reviewed 24/5 tokenized-stock exception (see docs/token-catalog.md).
+// This mirrors scripts/token_catalog/snapshot.py's STOCK_SESSION_CHAINS allowlist;
+// keep both in sync. Each chain here has its own dated oracle review — this is an
+// explicit allowlist, not a general bypass for any chain.
+const STOCK_SESSION_CHAIN_IDS: ReadonlySet<number> = new Set([robinhood.id, 8453]);
 import data from "./tokenCatalogData.json";
 
 export type AssetClass =
@@ -92,7 +98,7 @@ export function parseOracleApprovals(value: unknown): {
     const approval = record(record(token.oracleApprovals)[quote]);
     const marketHours =
       approval.marketHours === "us_equities_24/5" &&
-      token.chainId === robinhood.id &&
+      STOCK_SESSION_CHAIN_IDS.has(token.chainId as number) &&
       quote === "USD" &&
       token.assetClass === "volatile" &&
       approval.assetRelationship === "exact-asset" &&

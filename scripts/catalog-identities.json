@@ -3521,6 +3521,138 @@
       "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
       "localLogo": "/assets/tokens/1322886d339442bbfa68.png",
       "logoSha256": "1322886d339442bbfa68ae65f7d7bf8cad20aac46c6d12e3af46da0683cf7aa0"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb20000000000000000000019f6e7c675b73c2e4d",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "CRCL"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/f217835f2637739f460cc9335a59ec96011c1b9510a40cee3243aeef50eb7a45.png",
+      "localLogo": "/assets/tokens/f217835f2637739f460c.png",
+      "logoSha256": "f217835f2637739f460cc9335a59ec96011c1b9510a40cee3243aeef50eb7a45"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000001e800a7f5189430cd0",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "TSLA"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/a3b67028295d0e9fa3182c867b8a9afed5ebcbd8c012de3a46e160ae5e490980.png",
+      "localLogo": "/assets/tokens/a3b67028295d0e9fa318.png",
+      "logoSha256": "a3b67028295d0e9fa3182c867b8a9afed5ebcbd8c012de3a46e160ae5e490980"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000397293cb8cda9a10c5",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "SNDK"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/495de6bc9902690826d533b9506494890f59d611d10f04231c00936f659bb0cb.png",
+      "localLogo": "/assets/tokens/495de6bc9902690826d5.png",
+      "logoSha256": "495de6bc9902690826d533b9506494890f59d611d10f04231c00936f659bb0cb"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000004884b426556b92883d",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "MSTR"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/496024423dd795f8b547ffa0668f12a1e6bf09af247534754546a1a6661c7969.png",
+      "localLogo": "/assets/tokens/496024423dd795f8b547.png",
+      "logoSha256": "496024423dd795f8b547ffa0668f12a1e6bf09af247534754546a1a6661c7969"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000004aff16039ba04bdfbc",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "INTC"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/cc2d84b704e34b83b5fc1f3b0e89c67e5ccc9142e666a50a5cbde261cf09e2aa.png",
+      "localLogo": "/assets/tokens/cc2d84b704e34b83b5fc.png",
+      "logoSha256": "cc2d84b704e34b83b5fc1f3b0e89c67e5ccc9142e666a50a5cbde261cf09e2aa"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb20000000000000000000078ee7ce2fe4908108c",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "NVDA"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/1fee9b7a44e800d438dd9d96c3283e05784c925c2c871a48ff735950740b551a.png",
+      "localLogo": "/assets/tokens/1fee9b7a44e800d438dd.png",
+      "logoSha256": "1fee9b7a44e800d438dd9d96c3283e05784c925c2c871a48ff735950740b551a"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000007b9fcbd005511acbd5",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "SPCX"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/79fa65beabbe27c7b84a38b8f67a492793a0c203a5312c8feddc23e4b7c66b79.png",
+      "localLogo": "/assets/tokens/79fa65beabbe27c7b84a.png",
+      "logoSha256": "79fa65beabbe27c7b84a38b8f67a492793a0c203a5312c8feddc23e4b7c66b79"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000008bc8786b856e61707c",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "META"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/1cedbfb3caee9498470945ff5041715b8c90921d904b3567a43bc4df82069e66.png",
+      "localLogo": "/assets/tokens/1cedbfb3caee94984709.png",
+      "logoSha256": "1cedbfb3caee9498470945ff5041715b8c90921d904b3567a43bc4df82069e66"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000ab99cfa739e253872b",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "MSFT"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/e90930ade985016f48816c6bd9fd1e8274b28507f4833881b3a16c77c2a3e2e7.png",
+      "localLogo": "/assets/tokens/e90930ade985016f4881.png",
+      "logoSha256": "e90930ade985016f48816c6bd9fd1e8274b28507f4833881b3a16c77c2a3e2e7"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000c2e324d24d7eecd1fb",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "AAPL"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/873819f4b14efe44b94abecbc8e8864d2998163abd0ca55b449ee6eb07d0d94c.png",
+      "localLogo": "/assets/tokens/873819f4b14efe44b94a.png",
+      "logoSha256": "873819f4b14efe44b94abecbc8e8864d2998163abd0ca55b449ee6eb07d0d94c"
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000d9192b6b456483c2e8",
+      "assetClass": "volatile",
+      "coinbaseStockToken": {
+        "feedBase": "AMZN"
+      },
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoSource": "https://metadata.coinbase.com/equity_icons/06d3c2cac2c89e3a8bc4b2fe40ff259f104b55244321dea400e44b22f215896b.png",
+      "localLogo": "/assets/tokens/06d3c2cac2c89e3a8bc4.png",
+      "logoSha256": "06d3c2cac2c89e3a8bc4b2fe40ff259f104b55244321dea400e44b22f215896b"
     }
   ],
   "usdTokens": {

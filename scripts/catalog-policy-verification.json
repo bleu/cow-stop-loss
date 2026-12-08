@@ -16533,6 +16533,814 @@
           }
         }
       ]
+    },
+    "bulk-20261208T023435Z": {
+      "checkedAt": "2026-12-08T02:34:37.078004+00:00",
+      "routes": [
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb20000000000000000000019f6e7c675b73c2e4d",
+              "quote": "USD",
+              "path": "cbcrcl-usd",
+              "proxyAddress": "0x0231cf2635d1e17bb5c2462cc7504ba1fbd61f33",
+              "expectedDescription": "Coinbase CRCL",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb20000000000000000000019f6e7c675b73c2e4d": {
+                  "decimals": 8,
+                  "symbol": "CRCLc"
+                }
+              },
+              "feeds": {
+                "0x0231cf2635d1e17bb5c2462cc7504ba1fbd61f33": {
+                  "description": "Coinbase CRCL",
+                  "decimals": 8,
+                  "roundId": "36893488147419108624",
+                  "answer": "4568168376",
+                  "updatedAt": 1796697084,
+                  "answeredInRound": "36893488147419108624",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 191
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb2000000000000000000001e800a7f5189430cd0",
+              "quote": "USD",
+              "path": "cbtsla-usd",
+              "proxyAddress": "0xfaf869185383a24f8cb00e27bda6b63b9905dcb4",
+              "expectedDescription": "Coinbase TSLA",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb2000000000000000000001e800a7f5189430cd0": {
+                  "decimals": 8,
+                  "symbol": "TSLAc"
+                }
+              },
+              "feeds": {
+                "0xfaf869185383a24f8cb00e27bda6b63b9905dcb4": {
+                  "description": "Coinbase TSLA",
+                  "decimals": 8,
+                  "roundId": "36893488147419105133",
+                  "answer": "36905260469",
+                  "updatedAt": 1796695866,
+                  "answeredInRound": "36893488147419105133",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 1409
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb200000000000000000000397293cb8cda9a10c5",
+              "quote": "USD",
+              "path": "cbsndk-usd",
+              "proxyAddress": "0x388b0dc46c0fb05a74bee0994fa5b02c6fcca2ea",
+              "expectedDescription": "Coinbase SNDK",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb200000000000000000000397293cb8cda9a10c5": {
+                  "decimals": 8,
+                  "symbol": "SNDKc"
+                }
+              },
+              "feeds": {
+                "0x388b0dc46c0fb05a74bee0994fa5b02c6fcca2ea": {
+                  "description": "Coinbase SNDK",
+                  "decimals": 8,
+                  "roundId": "36893488147419110043",
+                  "answer": "73466838920",
+                  "updatedAt": 1796697030,
+                  "answeredInRound": "36893488147419110043",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 246
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb2000000000000000000004884b426556b92883d",
+              "quote": "USD",
+              "path": "cbmstr-usd",
+              "proxyAddress": "0xb3ce282cd188b35da0e38d8bc7d58e33173d202a",
+              "expectedDescription": "Coinbase MSTR",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb2000000000000000000004884b426556b92883d": {
+                  "decimals": 8,
+                  "symbol": "MSTRc"
+                }
+              },
+              "feeds": {
+                "0xb3ce282cd188b35da0e38d8bc7d58e33173d202a": {
+                  "description": "Coinbase MSTR",
+                  "decimals": 8,
+                  "roundId": "36893488147419109066",
+                  "answer": "6448069300",
+                  "updatedAt": 1796697067,
+                  "answeredInRound": "36893488147419109066",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 209
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb2000000000000000000004aff16039ba04bdfbc",
+              "quote": "USD",
+              "path": "cbintc-usd",
+              "proxyAddress": "0xab657c39bac0d5886250d70849e2e3e008f2eecb",
+              "expectedDescription": "Coinbase INTC",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb2000000000000000000004aff16039ba04bdfbc": {
+                  "decimals": 8,
+                  "symbol": "INTCc"
+                }
+              },
+              "feeds": {
+                "0xab657c39bac0d5886250d70849e2e3e008f2eecb": {
+                  "description": "Coinbase INTC",
+                  "decimals": 8,
+                  "roundId": "36893488147419107795",
+                  "answer": "5655600837",
+                  "updatedAt": 1796696322,
+                  "answeredInRound": "36893488147419107795",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 954
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb20000000000000000000078ee7ce2fe4908108c",
+              "quote": "USD",
+              "path": "cbnvda-usd",
+              "proxyAddress": "0x04689a41629776563e6822f76f2e57d148d28513",
+              "expectedDescription": "Coinbase NVDA",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb20000000000000000000078ee7ce2fe4908108c": {
+                  "decimals": 8,
+                  "symbol": "NVDAc"
+                }
+              },
+              "feeds": {
+                "0x04689a41629776563e6822f76f2e57d148d28513": {
+                  "description": "Coinbase NVDA",
+                  "decimals": 8,
+                  "roundId": "36893488147419105522",
+                  "answer": "13331469841",
+                  "updatedAt": 1796697253,
+                  "answeredInRound": "36893488147419105522",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 23
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb2000000000000000000007b9fcbd005511acbd5",
+              "quote": "USD",
+              "path": "cbspcx-usd",
+              "proxyAddress": "0x6a634b235903c4ad6376892180d6ff8612e3fa68",
+              "expectedDescription": "Coinbase SPCX",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb2000000000000000000007b9fcbd005511acbd5": {
+                  "decimals": 8,
+                  "symbol": "SPCXc"
+                }
+              },
+              "feeds": {
+                "0x6a634b235903c4ad6376892180d6ff8612e3fa68": {
+                  "description": "Coinbase SPCX",
+                  "decimals": 8,
+                  "roundId": "36893488147419106527",
+                  "answer": "12942876945",
+                  "updatedAt": 1796695839,
+                  "answeredInRound": "36893488147419106527",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 1437
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb2000000000000000000008bc8786b856e61707c",
+              "quote": "USD",
+              "path": "cbmeta-usd",
+              "proxyAddress": "0x6526ae6797a76123638b863aee4dd27ba4e4b27d",
+              "expectedDescription": "Coinbase META",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb2000000000000000000008bc8786b856e61707c": {
+                  "decimals": 8,
+                  "symbol": "METAc"
+                }
+              },
+              "feeds": {
+                "0x6526ae6797a76123638b863aee4dd27ba4e4b27d": {
+                  "description": "Coinbase META",
+                  "decimals": 8,
+                  "roundId": "36893488147419104942",
+                  "answer": "65294982634",
+                  "updatedAt": 1796682386,
+                  "answeredInRound": "36893488147419104942",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 14890
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb200000000000000000000ab99cfa739e253872b",
+              "quote": "USD",
+              "path": "cbmsft-usd",
+              "proxyAddress": "0xeb10a6c9aa7e537aed766c08c35dae35b321b18c",
+              "expectedDescription": "Coinbase MSFT",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb200000000000000000000ab99cfa739e253872b": {
+                  "decimals": 8,
+                  "symbol": "MSFTc"
+                }
+              },
+              "feeds": {
+                "0xeb10a6c9aa7e537aed766c08c35dae35b321b18c": {
+                  "description": "Coinbase MSFT",
+                  "decimals": 8,
+                  "roundId": "36893488147419104205",
+                  "answer": "45760980000",
+                  "updatedAt": 1796676031,
+                  "answeredInRound": "36893488147419104205",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 21245
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb200000000000000000000c2e324d24d7eecd1fb",
+              "quote": "USD",
+              "path": "cbaapl-usd",
+              "proxyAddress": "0x787f13dea48db0897cbcdd985de77809d837f988",
+              "expectedDescription": "Coinbase AAPL",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb200000000000000000000c2e324d24d7eecd1fb": {
+                  "decimals": 8,
+                  "symbol": "AAPLc"
+                }
+              },
+              "feeds": {
+                "0x787f13dea48db0897cbcdd985de77809d837f988": {
+                  "description": "Coinbase AAPL",
+                  "decimals": 8,
+                  "roundId": "36893488147419103922",
+                  "answer": "34969489606",
+                  "updatedAt": 1796678101,
+                  "answeredInRound": "36893488147419103922",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697276,
+                  "ageSeconds": 19175
+                }
+              },
+              "issues": []
+            }
+          }
+        },
+        {
+          "buy": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+              "quote": "USD",
+              "path": "usdc-usd",
+              "proxyAddress": "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
+              "expectedDescription": "USDC / USD",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 129660,
+              "snapshotFingerprint": "sha256:224ac5bc7822d60c61d2aedec992f4448eea74d775c775595962cece8449757a"
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": {
+                  "decimals": 6,
+                  "symbol": "USDC"
+                }
+              },
+              "feeds": {
+                "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b": {
+                  "description": "USDC / USD",
+                  "decimals": 8,
+                  "roundId": "55340232221128654958",
+                  "answer": "99987993",
+                  "updatedAt": 1796648817,
+                  "answeredInRound": "55340232221128654958",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697275,
+                  "ageSeconds": 48458
+                }
+              },
+              "issues": []
+            }
+          },
+          "sell": {
+            "approval": {
+              "chainId": 8453,
+              "tokenAddress": "0xb200000000000000000000d9192b6b456483c2e8",
+              "quote": "USD",
+              "path": "cbamzn-usd",
+              "proxyAddress": "0x06a8e4b3abb3b7543d8396fb2b763d22820cb295",
+              "expectedDescription": "Coinbase AMZN",
+              "expectedDecimals": 8,
+              "maxAgeSeconds": 86400
+            },
+            "observation": {
+              "chainId": 8453,
+              "tokens": {
+                "0xb200000000000000000000d9192b6b456483c2e8": {
+                  "decimals": 8,
+                  "symbol": "AMZNc"
+                }
+              },
+              "feeds": {
+                "0x06a8e4b3abb3b7543d8396fb2b763d22820cb295": {
+                  "description": "Coinbase AMZN",
+                  "decimals": 8,
+                  "roundId": "36893488147419104376",
+                  "answer": "25561900000",
+                  "updatedAt": 1796682815,
+                  "answeredInRound": "36893488147419104376",
+                  "heartbeat": 86400,
+                  "observedAt": 1796697277,
+                  "ageSeconds": 14462
+                }
+              },
+              "issues": []
+            }
+          }
+        }
+      ]
     }
   }
 }

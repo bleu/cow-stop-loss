@@ -875,6 +875,77 @@
           ]
         }
       }
+    },
+    "bulk-20261208T023435Z": {
+      "scope": "Full directory screening; only approved source rows are retained.",
+      "sources": {
+        "1": {
+          "url": "https://reference-data-directory.vercel.app/feeds-mainnet.json",
+          "retrievedAt": "2026-12-08T02:30:56.789599+00:00",
+          "sha256": "25e20c655bfc81756b79210c39f39e9b6858e2083622eaf5617fa5ea49f79e62",
+          "paths": []
+        },
+        "56": {
+          "url": "https://reference-data-directory.vercel.app/feeds-bsc-mainnet.json",
+          "retrievedAt": "2026-12-08T02:30:56.840531+00:00",
+          "sha256": "8ce7147821e0d94ac9593868ffd904af9c3e570440cbc9048d8f1594ce6c2fd9",
+          "paths": []
+        },
+        "100": {
+          "url": "https://reference-data-directory.vercel.app/feeds-xdai-mainnet.json",
+          "retrievedAt": "2026-12-08T02:30:56.814948+00:00",
+          "sha256": "12627f33c7713e42664633350d97532f9eac5326957f2c9c89cb3efb19cb2f21",
+          "paths": []
+        },
+        "137": {
+          "url": "https://reference-data-directory.vercel.app/feeds-matic-mainnet.json",
+          "retrievedAt": "2026-12-08T02:30:56.715170+00:00",
+          "sha256": "d5c747acbea506cb00eb70ab4bae0fe55d548fbe2a390a7fd10bb40d6de9a95b",
+          "paths": []
+        },
+        "8453": {
+          "url": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json",
+          "retrievedAt": "2026-12-08T02:30:56.715221+00:00",
+          "sha256": "0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6",
+          "paths": [
+            "cbaapl-usd",
+            "cbamzn-usd",
+            "cbcrcl-usd",
+            "cbintc-usd",
+            "cbmeta-usd",
+            "cbmsft-usd",
+            "cbmstr-usd",
+            "cbnvda-usd",
+            "cbsndk-usd",
+            "cbspcx-usd",
+            "cbtsla-usd"
+          ]
+        },
+        "9745": {
+          "url": "https://reference-data-directory.vercel.app/feeds-plasma-mainnet.json",
+          "retrievedAt": "2026-12-08T02:30:56.835095+00:00",
+          "sha256": "65ed189c772ef3a42d1ebb169906e0ef6952e0c87dd801f786e04cb902ca8a26",
+          "paths": []
+        },
+        "42161": {
+          "url": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-arbitrum-1.json",
+          "retrievedAt": "2026-12-08T02:30:57.120176+00:00",
+          "sha256": "4c4c1181987dfb72643e33ef8b463febf57791e4f3a3f50d4832bf4cc04ee25a",
+          "paths": []
+        },
+        "43114": {
+          "url": "https://reference-data-directory.vercel.app/feeds-avalanche-mainnet.json",
+          "retrievedAt": "2026-12-08T02:30:56.849442+00:00",
+          "sha256": "181160dfd7d7517fd8bf96e74da08e618ffdfbbee0069b44b1b71c517592434b",
+          "paths": []
+        },
+        "59144": {
+          "url": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-linea-1.json",
+          "retrievedAt": "2026-12-08T02:30:56.849480+00:00",
+          "sha256": "a929158d5c9f7913b83342a5b19060256be5f55ee09ed76379ad861aa9252e1a",
+          "paths": []
+        }
+      }
     }
   }
 }

@@ -6650,6 +6650,47 @@
     },
     {
       "chainId": 8453,
+      "address": "0xb200000000000000000000c2e324d24d7eecd1fb",
+      "symbol": "AAPLc",
+      "name": "Apple Inc. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/873819f4b14efe44b94a.png",
+      "oracles": {
+        "USD": "0x787f13dea48db0897cbcdd985de77809d837f988"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb200000000000000000000c2e324d24d7eecd1fb",
+          "quote": "USD",
+          "path": "cbaapl-usd",
+          "proxyAddress": "0x787f13dea48db0897cbcdd985de77809d837f988",
+          "expectedDescription": "Coinbase AAPL",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb200000000000000000000c2e324d24d7eecd1fb, Apple Inc., ISIN US0378331005; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x787f13dea48db0897cbcdd985de77809d837f988; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=AAPLc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $349.6949, consistent with the token's live multiplier (1.0005003893019802) against an independent real-world market price for AAPL at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:edb2248c47756927f622cfb65d36a0f2652158dfda13ad2d7800279fd5b6b69a"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
       "address": "0x63706e401c06ac8513145b7687a14804d17f814b",
       "symbol": "AAVE",
       "name": "Aave Token",
@@ -6748,6 +6789,47 @@
           "reviewDate": "2026-11-23",
           "verificationBatch": "bulk-20261123T145005Z",
           "snapshotFingerprint": "sha256:e574f5719c0b5e01cb3ed46c8c1b8c1d8a076bf581cd26a0b69bd0358050abcc"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000d9192b6b456483c2e8",
+      "symbol": "AMZNc",
+      "name": "Amazon.com Inc. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/06d3c2cac2c89e3a8bc4.png",
+      "oracles": {
+        "USD": "0x06a8e4b3abb3b7543d8396fb2b763d22820cb295"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb200000000000000000000d9192b6b456483c2e8",
+          "quote": "USD",
+          "path": "cbamzn-usd",
+          "proxyAddress": "0x06a8e4b3abb3b7543d8396fb2b763d22820cb295",
+          "expectedDescription": "Coinbase AMZN",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb200000000000000000000d9192b6b456483c2e8, Amazon.com Inc., ISIN US0231351067; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x06a8e4b3abb3b7543d8396fb2b763d22820cb295; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=AMZNc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $255.6190, consistent with the token's live multiplier (1) against an independent real-world market price for AMZN at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:d28f5217a4423d4c6154f51e2eb0a78c76d15cf7c8d578160f7237f46d4131e3"
         }
       }
     },
@@ -7133,6 +7215,47 @@
     },
     {
       "chainId": 8453,
+      "address": "0xb20000000000000000000019f6e7c675b73c2e4d",
+      "symbol": "CRCLc",
+      "name": "Circle Internet Group Inc. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/f217835f2637739f460c.png",
+      "oracles": {
+        "USD": "0x0231cf2635d1e17bb5c2462cc7504ba1fbd61f33"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb20000000000000000000019f6e7c675b73c2e4d",
+          "quote": "USD",
+          "path": "cbcrcl-usd",
+          "proxyAddress": "0x0231cf2635d1e17bb5c2462cc7504ba1fbd61f33",
+          "expectedDescription": "Coinbase CRCL",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb20000000000000000000019f6e7c675b73c2e4d, Circle Internet Group Inc., ISIN US1725731079; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x0231cf2635d1e17bb5c2462cc7504ba1fbd61f33; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=CRCLc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $45.2064, consistent with the token's live multiplier (1) against an independent real-world market price for CRCL at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:ba4133030c075d157e79441a1faf3c1afe9cfb7e59dbf12def3c6f9d1c40a5b2"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
       "address": "0x50c5725949a6f0c72e6c4a641f24049a917db0cb",
       "symbol": "DAI",
       "name": "Dai Stablecoin",
@@ -7235,6 +7358,47 @@
     },
     {
       "chainId": 8453,
+      "address": "0xb2000000000000000000004aff16039ba04bdfbc",
+      "symbol": "INTCc",
+      "name": "Intel Corporation • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/cc2d84b704e34b83b5fc.png",
+      "oracles": {
+        "USD": "0xab657c39bac0d5886250d70849e2e3e008f2eecb"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb2000000000000000000004aff16039ba04bdfbc",
+          "quote": "USD",
+          "path": "cbintc-usd",
+          "proxyAddress": "0xab657c39bac0d5886250d70849e2e3e008f2eecb",
+          "expectedDescription": "Coinbase INTC",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb2000000000000000000004aff16039ba04bdfbc, Intel Corporation, ISIN US4581401001; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0xab657c39bac0d5886250d70849e2e3e008f2eecb; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=INTCc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $55.7050, consistent with the token's live multiplier (1) against an independent real-world market price for INTC at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:86c84f79b7bc5b0c24e71810716338a5650fa8c9c424d63157dd07925371eef0"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
       "address": "0x97be14dd8f994a5364573bc035d85309e7cb34de",
       "symbol": "JitoSOL",
       "name": "Jito Staked SOL",
@@ -7306,6 +7470,47 @@
       "logoURI": "/assets/tokens/28db54b1b5e74f9dc1ac.png",
       "oracles": {},
       "oracleApprovals": {}
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000008bc8786b856e61707c",
+      "symbol": "METAc",
+      "name": "Meta Platforms Inc. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/1cedbfb3caee94984709.png",
+      "oracles": {
+        "USD": "0x6526ae6797a76123638b863aee4dd27ba4e4b27d"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb2000000000000000000008bc8786b856e61707c",
+          "quote": "USD",
+          "path": "cbmeta-usd",
+          "proxyAddress": "0x6526ae6797a76123638b863aee4dd27ba4e4b27d",
+          "expectedDescription": "Coinbase META",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb2000000000000000000008bc8786b856e61707c, Meta Platforms Inc., ISIN US30303M1027; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x6526ae6797a76123638b863aee4dd27ba4e4b27d; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=METAc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $652.9498, consistent with the token's live multiplier (1.0003137922895982) against an independent real-world market price for META at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:0de9272791583d89a58bc174ce6bad3dfec6165ddf76abb61ba1d12a488c0992"
+        }
+      }
     },
     {
       "chainId": 8453,
@@ -7408,6 +7613,129 @@
     },
     {
       "chainId": 8453,
+      "address": "0xb200000000000000000000ab99cfa739e253872b",
+      "symbol": "MSFTc",
+      "name": "Microsoft Corporation • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/e90930ade985016f4881.png",
+      "oracles": {
+        "USD": "0xeb10a6c9aa7e537aed766c08c35dae35b321b18c"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb200000000000000000000ab99cfa739e253872b",
+          "quote": "USD",
+          "path": "cbmsft-usd",
+          "proxyAddress": "0xeb10a6c9aa7e537aed766c08c35dae35b321b18c",
+          "expectedDescription": "Coinbase MSFT",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb200000000000000000000ab99cfa739e253872b, Microsoft Corporation, ISIN US5949181045; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0xeb10a6c9aa7e537aed766c08c35dae35b321b18c; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=MSFTc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $457.6098, consistent with the token's live multiplier (1) against an independent real-world market price for MSFT at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:1e2d949c38e1f8b40d2bf20973836759dec20b7855c453fffda832698692c6df"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000004884b426556b92883d",
+      "symbol": "MSTRc",
+      "name": "Strategy Inc. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/496024423dd795f8b547.png",
+      "oracles": {
+        "USD": "0xb3ce282cd188b35da0e38d8bc7d58e33173d202a"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb2000000000000000000004884b426556b92883d",
+          "quote": "USD",
+          "path": "cbmstr-usd",
+          "proxyAddress": "0xb3ce282cd188b35da0e38d8bc7d58e33173d202a",
+          "expectedDescription": "Coinbase MSTR",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb2000000000000000000004884b426556b92883d, Strategy Inc., ISIN US5949724083; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0xb3ce282cd188b35da0e38d8bc7d58e33173d202a; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=MSTRc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $63.7205, consistent with the token's live multiplier (1) against an independent real-world market price for MSTR at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:e6027de2e0f8115b65f0ab9e90a95ddf8319fd4998e70e083793223670132ec2"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb20000000000000000000078ee7ce2fe4908108c",
+      "symbol": "NVDAc",
+      "name": "NVIDIA Corporation • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/1fee9b7a44e800d438dd.png",
+      "oracles": {
+        "USD": "0x04689a41629776563e6822f76f2e57d148d28513"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb20000000000000000000078ee7ce2fe4908108c",
+          "quote": "USD",
+          "path": "cbnvda-usd",
+          "proxyAddress": "0x04689a41629776563e6822f76f2e57d148d28513",
+          "expectedDescription": "Coinbase NVDA",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb20000000000000000000078ee7ce2fe4908108c, NVIDIA Corporation, ISIN US67066G1040; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x04689a41629776563e6822f76f2e57d148d28513; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=NVDAc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $130.5602, consistent with the token's live multiplier (1.0005379395763694) against an independent real-world market price for NVDA at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:2c343c1d486bde02241f2e58fee924f115951cb1e00016e787f481418fbe6b24"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
       "address": "0xb2000000000000000000002feb517dfec7415344",
       "symbol": "OUSD",
       "name": "Open USD",
@@ -7487,6 +7815,47 @@
     },
     {
       "chainId": 8453,
+      "address": "0xb200000000000000000000397293cb8cda9a10c5",
+      "symbol": "SNDKc",
+      "name": "Sandisk Corporation • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/495de6bc9902690826d5.png",
+      "oracles": {
+        "USD": "0x388b0dc46c0fb05a74bee0994fa5b02c6fcca2ea"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb200000000000000000000397293cb8cda9a10c5",
+          "quote": "USD",
+          "path": "cbsndk-usd",
+          "proxyAddress": "0x388b0dc46c0fb05a74bee0994fa5b02c6fcca2ea",
+          "expectedDescription": "Coinbase SNDK",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb200000000000000000000397293cb8cda9a10c5, Sandisk Corporation, ISIN US80004C2008; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x388b0dc46c0fb05a74bee0994fa5b02c6fcca2ea; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=SNDKc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $723.3479, consistent with the token's live multiplier (8) against an independent real-world market price for SNDK at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:0eca51e2e572aaedf6c4eedc2f55b7c455fe5a06cfb730534eca96af970247f2"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
       "address": "0x22e6966b799c4d5b13be962e1d117b56327fda66",
       "symbol": "SNX",
       "name": "Synthetix",
@@ -7554,6 +7923,47 @@
     },
     {
       "chainId": 8453,
+      "address": "0xb2000000000000000000007b9fcbd005511acbd5",
+      "symbol": "SPCXc",
+      "name": "Space Exploration Technologies Corp. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/79fa65beabbe27c7b84a.png",
+      "oracles": {
+        "USD": "0x6a634b235903c4ad6376892180d6ff8612e3fa68"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb2000000000000000000007b9fcbd005511acbd5",
+          "quote": "USD",
+          "path": "cbspcx-usd",
+          "proxyAddress": "0x6a634b235903c4ad6376892180d6ff8612e3fa68",
+          "expectedDescription": "Coinbase SPCX",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb2000000000000000000007b9fcbd005511acbd5, Space Exploration Technologies Corp., ISIN US84615Q1031; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0x6a634b235903c4ad6376892180d6ff8612e3fa68; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=SPCXc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $128.7450, consistent with the token's live multiplier (1) against an independent real-world market price for SPCX at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:e336273de6c336aa786a6248c6a4d0c94af86931867c2efd9572296df0248afa"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
       "address": "0xe3b53af74a4bf62ae5511055290838050bf764df",
       "symbol": "STG",
       "name": "Stargate Finance",
@@ -7606,6 +8016,47 @@
           "reviewDate": "2026-11-23",
           "verificationBatch": "bulk-20261123T145005Z",
           "snapshotFingerprint": "sha256:4208bf08a91344679310af20549a8457da690a499ea11a736faaeb8226c8ee09"
+        }
+      }
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000001e800a7f5189430cd0",
+      "symbol": "TSLAc",
+      "name": "Tesla Inc. • Coinbase Tokenized Stock",
+      "decimals": 8,
+      "assetClass": "volatile",
+      "classificationReason": "The issuer token tracks an equity or fund price that changes in USD.",
+      "logoURI": "/assets/tokens/a3b67028295d0e9fa318.png",
+      "oracles": {
+        "USD": "0xfaf869185383a24f8cb00e27bda6b63b9905dcb4"
+      },
+      "oracleApprovals": {
+        "USD": {
+          "chainId": 8453,
+          "tokenAddress": "0xb2000000000000000000001e800a7f5189430cd0",
+          "quote": "USD",
+          "path": "cbtsla-usd",
+          "proxyAddress": "0xfaf869185383a24f8cb00e27bda6b63b9905dcb4",
+          "expectedDescription": "Coinbase TSLA",
+          "expectedDecimals": 8,
+          "maxAgeSeconds": 86400,
+          "assetRelationship": "exact-asset",
+          "assetRelationshipReason": "The primary feed prices the Coinbase tokenized stock, with the issuer multiplier already included.",
+          "identityEvidence": "https://api.coinbase.com/v1/tokenized-stocks (live API, checked 2026-12-07): active Base (8453) deployment 0xb2000000000000000000001e800a7f5189430cd0, Tesla Inc., ISIN US88160R1014; https://api.coinbase.com/v1/tokenized-stocks/nav-feeds maps this exact contract to nav_feed_address 0xfaf869185383a24f8cb00e27bda6b63b9905dcb4; confirmed via symbol()/decimals() onchain at Base block 67532987 (decimals=8, symbol=TSLAc).",
+          "representationEvidence": "https://docs.base.org/base-chain/asset-issuance/tokenized-stocks-on-base: token issued on Base under Coinbase's B20 standard; each token is a beneficial interest in shares held in bankruptcy-remote custody by Coinbase Onchain SPV Ltd (Abu Dhabi Global Market), confirmed per-token via https://api.coinbase.com/v1/tokenized-stocks.",
+          "methodologyEvidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check).",
+          "sourceEvidence": "https://reference-data-directory.vercel.app/feeds-ethereum-mainnet-base-1.json (SHA-256 0affc3e12718c0874a7a481276ae215b288bc38e82c06335b71ea63f5b8755e6): exact primary path and proxy, checked at Base block 67532987. Empirical cross-check 2026-12-07: latestRoundData() at Base block 67532987 via two independent public RPCs (mainnet.base.org, base-rpc.publicnode.com) returned $365.2550, consistent with the token's live multiplier (1) against an independent real-world market price for TSLA at review time (see .scratch/stocks-maxxing-base/spec.md for the full SNDK 8x-multiplier worked check that validated this methodology).",
+          "reviewDate": "2026-12-07",
+          "marketHours": "us_equities_24/5",
+          "sourceCategorySuitability": {
+            "category": "custom",
+            "decision": "accepted",
+            "reviewDate": "2026-12-07",
+            "evidence": "https://github.com/smartcontractkit/documentation/blob/main/src/content/data-feeds/tokenized-equity-feeds/coinbase.mdx: USD onchain primary tokenized price with a US equities 24/5 session; Token Price = Underlying Equity Price x Coinbase on-chain multiplier, already incorporated into the published feed value (see sourceEvidence for the empirical cross-check)."
+          },
+          "verificationBatch": "bulk-20261208T023435Z",
+          "snapshotFingerprint": "sha256:e96447994cf9d17801c84638d198669b4b4d9a56e5bb2ea2838a7b5089b2e61a"
         }
       }
     },

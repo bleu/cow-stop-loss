@@ -2283,6 +2283,143 @@
         "decimals": 18
       },
       "reason": "Exact Robinhood ERC-20 name, symbol and decimals from reviewed contract 0xff080c8ce2e5feadaca0da81314ae59d232d4afd."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb20000000000000000000019f6e7c675b73c2e4d",
+      "metadata": {
+        "symbol": "CRCLc",
+        "name": "Circle Internet Group Inc. • Coinbase Tokenized Stock",
+        "decimals": 8
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks: issuer-listed token, newly launched and not yet carried by any pinned generic token list; use the live ERC-20 symbol and decimals."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000001e800a7f5189430cd0",
+      "metadata": {
+        "symbol": "TSLAc",
+        "name": "Tesla Inc. • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "TSLAC",
+        "name": "Tesla (Coinbase Tokenized Stocks)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000397293cb8cda9a10c5",
+      "metadata": {
+        "symbol": "SNDKc",
+        "name": "Sandisk Corporation • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "SNDKC",
+        "name": "SanDisk (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000004884b426556b92883d",
+      "metadata": {
+        "symbol": "MSTRc",
+        "name": "Strategy Inc. • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "MSTRC",
+        "name": "MicroStrategy (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000004aff16039ba04bdfbc",
+      "metadata": {
+        "symbol": "INTCc",
+        "name": "Intel Corporation • Coinbase Tokenized Stock",
+        "decimals": 8
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks: issuer-listed token, newly launched and not yet carried by any pinned generic token list; use the live ERC-20 symbol and decimals."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb20000000000000000000078ee7ce2fe4908108c",
+      "metadata": {
+        "symbol": "NVDAc",
+        "name": "NVIDIA Corporation • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "NVDAC",
+        "name": "NVIDIA (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000007b9fcbd005511acbd5",
+      "metadata": {
+        "symbol": "SPCXc",
+        "name": "Space Exploration Technologies Corp. • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "SPCXC",
+        "name": "SpaceX (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb2000000000000000000008bc8786b856e61707c",
+      "metadata": {
+        "symbol": "METAc",
+        "name": "Meta Platforms Inc. • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "METAC",
+        "name": "Meta (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000ab99cfa739e253872b",
+      "metadata": {
+        "symbol": "MSFTc",
+        "name": "Microsoft Corporation • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "MSFTC",
+        "name": "Microsoft (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000c2e324d24d7eecd1fb",
+      "metadata": {
+        "symbol": "AAPLc",
+        "name": "Apple Inc. • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "AAPLC",
+        "name": "Apple (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
+    },
+    {
+      "chainId": 8453,
+      "address": "0xb200000000000000000000d9192b6b456483c2e8",
+      "metadata": {
+        "symbol": "AMZNc",
+        "name": "Amazon.com Inc. • Coinbase Tokenized Stock"
+      },
+      "expected": {
+        "symbol": "AMZNC",
+        "name": "Amazon (Coinbase Tokenized Stock)"
+      },
+      "reason": "https://api.coinbase.com/v1/tokenized-stocks and the live ERC-20 symbol(): issuer-listed token already indexed generically; use the live contract's exact symbol casing and a catalog-consistent display name."
     }
   ]
 }
