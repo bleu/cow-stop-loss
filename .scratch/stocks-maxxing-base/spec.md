@@ -217,6 +217,89 @@ GOOGL, INTC, META, MSFT, MSTR, NVDA, ORCL, PLTR, SNDK, SPCX, TSLA already exist 
 Robinhood too. Base-exclusive additions here: NFLX, ANT (Anthropic), NOW
 (ServiceNow) — not in Robinhood's list.
 
+## Status update (2026-12-08, later same day) — test-suite fix in progress
+
+Used the `@bleu/ui`-removal trick below for real this time (not just to
+verify — to actually run `jest` and fix test files against ground truth).
+**Started at 38 failing suites / 258 failing tests** (after the production
+code + catalog work was already solid). **Currently: 26 failing suites / 124
+failing tests.** Progress, not done.
+
+**Of the 26 remaining failing suites, 16 are not fixable in this sandbox at
+all** — they're `src/components/__tests__/*.test.tsx` files whose components
+import `@bleu/ui` directly, so removing that package (the only way to get a
+working `node_modules` here) makes them fail to resolve modules entirely, independent
+of anything chain-related:
+```
+AdvancedSettingsPanel, ApprovalRepair, CancelOrderDialog,
+ConsolidatedOrdersTable, DataTable, landingPage, LimitPriceInputCard,
+orderDetailsHealth, orderNotifications, PriceInputCard, ReviewOrderPanel,
+SlippageInputCard, standaloneOrders, StopLossCreation, SwapForm, TokenSelect
+```
+These need a real `NPM_TOKEN` to ever verify. Don't attempt them blind in a
+future session without one — reasoning-only edits to 16 component test files
+is exactly the scale of risk this whole approach was meant to avoid. If a
+future session has a real token, these are next.
+
+**10 remaining files ARE fixable here** (don't import `@bleu/ui`, confirmed by
+running them — they show real named test failures, not module-resolution
+errors):
+```
+src/lib/__tests__/oraclePrice.test.ts       (module-load throw: "Unsupported chain")
+src/lib/__tests__/oracleRouter.test.ts      (~20 failing tests, heavily multi-chain/Sepolia; not yet started this pass)
+src/lib/__tests__/orderSizeLimit.test.ts    (module-load throw: "Unsupported chain")
+src/lib/__tests__/runtimeOraclePolicy.test.ts
+src/lib/__tests__/stopLossOrders.test.ts
+src/lib/__tests__/stopLossPlacement.test.ts
+src/hooks/__tests__/useDraftOrder.test.ts       (module-load throw: "Unsupported chain")
+src/hooks/__tests__/useOraclePrice.test.tsx
+src/hooks/__tests__/useOrderQuote.test.tsx
+src/hooks/__tests__/useStopLossApprovalRepair.test.ts
+```
+Pick these up next, in roughly this order (smallest/clearest first). Use the
+exact same method as everything already fixed this session:
+1. Re-apply the `@bleu/ui` trick (see below) to get a working `node_modules`.
+2. `node_modules/.bin/jest <file> --silent` to see real failures.
+3. Fix by inspection: bare numeric `chainId: N` literals need to become `8453`
+   (grep for `chainId: 1\b`, `chainId: 100\b`, etc. — don't trust a chain-name
+   grep alone, several real bugs here only showed up as bare numbers). Tests
+   that fundamentally need 2+ distinct configured chains to assert anything
+   (e.g. "keeps caches separate for each chain") get deleted, not contorted.
+   Tests whose *fixture* happens to no longer exist (e.g. referencing a
+   deleted Sepolia/historical-token entry) get deleted too, not kept with a
+   fake replacement.
+4. Where a fix changes a derived hash/digest value (conditionalOrderHash,
+   orderDigest, orderUid, paramsHash, scheduleId), don't hand-compute it —
+   add a temporary `console.log` of the real function call with real inputs,
+   run just that test (`jest <file> -t "<test name>"`, no `--silent`), copy
+   the printed value into the expectation, then remove the console.log. This
+   worked cleanly in `pollerStopLoss.test.ts` (3 hashes fixed this way) and is
+   much safer than reasoning about keccak256 by hand.
+5. Re-run the file, confirm green, commit with a specific message (what
+   changed and why), **before moving to the next file** — small verified
+   commits, not one giant unverified one. Every commit on this branch so far
+   following this discipline has been individually safe to trust.
+6. Periodically re-run the FULL suite (`jest --silent 2>&1 | grep "^Tests:\|^Test Suites:"`)
+   to track the real aggregate count, and `grep "^FAIL"` to regenerate the
+   remaining-files list — don't trust this document's counts once they're a
+   few commits old, regenerate them.
+7. **Before ending any session/turn**, revert `package.json`/`pnpm-lock.yaml`
+   (`git checkout -- package.json pnpm-lock.yaml`) and `rm -rf node_modules`.
+   Verify `git status --short` shows nothing unexpected before committing
+   anything else. A silent multi-pathspec `git add` failure already bit this
+   session once (see commit `d6bc535` — an earlier commit's message claimed
+   three files were fixed, but a `git add` with one stale/renamed pathspec in
+   the same command silently staged nothing for the other paths; always
+   `git status --short` immediately after any multi-path `git add` and
+   confirm what's actually about to be committed, don't trust the command
+   succeeding silently).
+
+Real bugs found and fixed this pass worth knowing about if debugging similar
+symptoms later: `src/lib/contracts.ts`'s `POLLER_ADDRESS_BY_CHAIN_ID` and
+`src/lib/tokenCatalog.ts`'s dead `chainId === ROBINHOOD_CHAIN_ID` comparison
+(see the "real bugs tsc caught" commit) — both were missed by the original
+chain-name grep sweep and would have shipped broken.
+
 ## IMPORTANT: a working tsc is available via a local-only hack (2026-12-08)
 
 `@bleu/ui` is the only package that needs a real `NPM_TOKEN` (GitHub Packages).
