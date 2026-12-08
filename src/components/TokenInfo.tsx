@@ -24,7 +24,7 @@ export function TokenInfo({
   showAddress?: boolean;
 }) {
   const { chainId: accountChainId } = useAccount();
-  const chainId = tokenChainId ?? ((accountChainId ?? 1) as ChainId);
+  const chainId = tokenChainId ?? ((accountChainId ?? 8453) as ChainId);
   return (
     <div className="flex min-w-0 items-center gap-x-1.5">
       <div className="flex shrink-0 items-center justify-center">

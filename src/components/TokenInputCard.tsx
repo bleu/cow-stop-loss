@@ -26,7 +26,7 @@ function TokenInputCardComponent({
   onEdit?: () => void;
 }) {
   const { address: walletAddress, chainId: accountChainId } = useAccount();
-  const chainId = (accountChainId ?? 1) as ChainId;
+  const chainId = (accountChainId ?? 8453) as ChainId;
 
   const {
     setValue,

@@ -10,7 +10,7 @@ import { BlockExplorerLink } from "./ExplorerLink";
 
 export function AddressWithLink({ address }: { address: string }) {
   const { chainId: accountChainId } = useAccount();
-  const chainId = (accountChainId ?? 1) as ChainId;
+  const chainId = (accountChainId ?? 8453) as ChainId;
   return (
     <div className="flex gap-1 items-center">
       <span>{truncateAddress(address)}</span>

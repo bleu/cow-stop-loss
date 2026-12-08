@@ -56,7 +56,7 @@ export function AdvancedSettingsPanel({
     };
   }, []);
   const { address, chainId: accountChainId } = useAccount();
-  const chainId = (accountChainId ?? 1) as ChainId;
+  const chainId = (accountChainId ?? 8453) as ChainId;
   const accountScope = `${address?.toLowerCase() ?? "disconnected"}:${chainId}`;
   const previousScope = React.useRef(accountScope);
   const [

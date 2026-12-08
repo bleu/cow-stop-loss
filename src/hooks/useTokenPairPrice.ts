@@ -24,7 +24,7 @@ export const useTokenPairPrice = (
   },
 ) => {
   const { chainId: accountChainId } = useAccount();
-  const chainId = tokenChainId ?? ((accountChainId ?? 1) as ChainId);
+  const chainId = tokenChainId ?? ((accountChainId ?? 8453) as ChainId);
   const maxHours = useAdvancedSettingsStore(
     (state) => state.advancedSettings.maxHoursSinceOracleUpdates,
   );

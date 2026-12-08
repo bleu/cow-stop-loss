@@ -55,7 +55,7 @@ function WalletSwapForm({
   headingRef,
 }: SwapFormProps) {
   const { chainId: accountChainId, address: walletAddress } = useAccount();
-  const chainId = (accountChainId ?? 1) as ChainId;
+  const chainId = (accountChainId ?? 8453) as ChainId;
   const { buyToken, unavailableReason } = getSupportedTokens(chainId);
   const recordEdit = () => {
     if (walletAddress && !reviewDisabled && !unavailableReason)

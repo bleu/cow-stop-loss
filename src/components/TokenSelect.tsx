@@ -35,7 +35,7 @@ export function TokenSelect({
   errorMessage?: string;
 }) {
   const { address, chainId: accountChainId } = useAccount();
-  const chainId = (accountChainId ?? 1) as ChainId;
+  const chainId = (accountChainId ?? 8453) as ChainId;
   const [open, setOpen] = useState(false);
   const { sellTokens } = getSupportedTokens(chainId);
   const symbols = new Set<string>();

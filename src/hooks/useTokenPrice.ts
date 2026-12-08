@@ -12,7 +12,7 @@ export function useTokenPrice(
   maxAge?: number,
 ) {
   const { chainId: accountChainId } = useAccount();
-  const chainId = tokenChainId ?? ((accountChainId ?? 1) as ChainId);
+  const chainId = tokenChainId ?? ((accountChainId ?? 8453) as ChainId);
   const oracle = token
     ? configuredTokenOracle(token.address, chainId)
     : undefined;
