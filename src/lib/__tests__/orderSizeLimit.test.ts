@@ -20,7 +20,7 @@ import {
 import { publicClientsFromIds } from "../publicClients";
 import { getSupportedTokens } from "../supportedTokens";
 
-const { sellTokens } = getSupportedTokens(1);
+const { sellTokens } = getSupportedTokens(8453);
 const tokenSell = sellTokens[0].token;
 const timestamp = BigInt(100_000);
 const unit = BigInt(10) ** BigInt(tokenSell.decimals);
@@ -129,7 +129,7 @@ describe("fresh USD order size validation", () => {
     async (offset) => {
       await expect(
         assertOrderSizeLimit({
-          chainId: 1,
+          chainId: 8453,
           tokenSell,
           sellAmount: capAmount + BigInt(offset),
           client,
@@ -141,7 +141,7 @@ describe("fresh USD order size validation", () => {
   it("rejects one raw unit above the cap", async () => {
     await expect(
       assertOrderSizeLimit({
-        chainId: 1,
+        chainId: 8453,
         tokenSell,
         sellAmount: capAmount + BigInt(1),
         client,
@@ -150,9 +150,9 @@ describe("fresh USD order size validation", () => {
   });
 
   it("uses only the injected client and pins reads to its fresh block", async () => {
-    const globalRead = jest.spyOn(publicClientsFromIds[1], "readContract");
+    const globalRead = jest.spyOn(publicClientsFromIds[8453], "readContract");
     await assertOrderSizeLimit({
-      chainId: 1,
+      chainId: 8453,
       tokenSell,
       sellAmount: unit,
       client,
@@ -170,7 +170,7 @@ describe("fresh USD order size validation", () => {
 
   it("does not cache prices between checks", async () => {
     await assertOrderSizeLimit({
-      chainId: 1,
+      chainId: 8453,
       tokenSell,
       sellAmount: capAmount,
       client,
@@ -184,7 +184,7 @@ describe("fresh USD order size validation", () => {
     ]);
     await expect(
       assertOrderSizeLimit({
-        chainId: 1,
+        chainId: 8453,
         tokenSell,
         sellAmount: capAmount,
         client,
@@ -196,7 +196,7 @@ describe("fresh USD order size validation", () => {
   it("rejects forged token decimals before reading a feed", async () => {
     await expect(
       assertOrderSizeLimit({
-        chainId: 1,
+        chainId: 8453,
         tokenSell: { ...tokenSell, decimals: tokenSell.decimals + 1 },
         sellAmount: capAmount,
         client,
@@ -208,7 +208,7 @@ describe("fresh USD order size validation", () => {
   it("rejects unknown tokens before reading a feed", async () => {
     await expect(
       assertOrderSizeLimit({
-        chainId: 1,
+        chainId: 8453,
         tokenSell: {
           ...tokenSell,
           address: "0x1111111111111111111111111111111111111111",
@@ -226,7 +226,7 @@ describe("fresh USD order size validation", () => {
     )!;
     await expect(
       assertOrderSizeLimit({
-        chainId: 1,
+        chainId: 8453,
         tokenSell: ethOnly.token,
         sellAmount: BigInt(1),
         client,
@@ -238,7 +238,7 @@ describe("fresh USD order size validation", () => {
   it("reads direct USD when the pair route prefers ETH", async () => {
     const dual = sellTokens.find(({ oracles }) => oracles.ETH && oracles.USD)!;
     await assertOrderSizeLimit({
-      chainId: 1,
+      chainId: 8453,
       tokenSell: dual.token,
       sellAmount: BigInt(1),
       client,
@@ -268,7 +268,7 @@ describe("fresh USD order size validation", () => {
       ]);
       await expect(
         assertOrderSizeLimit({
-          chainId: 1,
+          chainId: 8453,
           tokenSell,
           sellAmount: unit,
           client,
@@ -277,41 +277,10 @@ describe("fresh USD order size validation", () => {
     },
   );
 
-  it("checks Sepolia order sizes with a static zero-round USD feed", async () => {
-    const chainId = 11155111;
-    const { sellTokens } = getSupportedTokens(chainId);
-    const client = publicClientsFromIds[chainId];
-    jest.spyOn(client, "getBlock").mockResolvedValue({
-      number: BigInt(123),
-      timestamp: BigInt(1795541964),
-    } as never);
-    jest
-      .spyOn(client, "readContract")
-      .mockImplementation(async ({ functionName }) =>
-        functionName === "decimals"
-          ? 18
-          : [
-              BigInt(0),
-              BigInt("1000000000000000"),
-              BigInt(0),
-              BigInt(1721741040),
-              BigInt(0),
-            ],
-      );
-    const args = { chainId, tokenSell: sellTokens[0].token, client } as const;
-    const capAmount = BigInt(10_000_000) * BigInt(10) ** BigInt(18);
-    await expect(
-      assertOrderSizeLimit({ ...args, sellAmount: capAmount }),
-    ).resolves.toBeUndefined();
-    await expect(
-      assertOrderSizeLimit({ ...args, sellAmount: capAmount + BigInt(1) }),
-    ).rejects.toThrow(ORDER_SIZE_LIMIT_EXCEEDED_ERROR);
-  });
-
   it("fails closed when the RPC is unavailable", async () => {
     getBlock.mockRejectedValueOnce(new Error("RPC failed"));
     await expect(
-      assertOrderSizeLimit({ chainId: 1, tokenSell, sellAmount: unit, client }),
+      assertOrderSizeLimit({ chainId: 8453, tokenSell, sellAmount: unit, client }),
     ).rejects.toThrow(ORDER_SIZE_PRICE_UNAVAILABLE_ERROR);
   });
 });
