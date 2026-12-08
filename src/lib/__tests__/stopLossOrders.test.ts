@@ -5,7 +5,7 @@ const wallet = "0x1111111111111111111111111111111111111111";
 const receiver = "0x2222222222222222222222222222222222222222";
 const parent = {
   eventId: "stop-loss-1",
-  chainId: 1,
+  chainId: 8453,
   owner: wallet,
   resolvedOwner: wallet,
   status: "Active",
@@ -16,8 +16,8 @@ const parent = {
   staticInput: "0x1234",
   transaction: { blockTimestamp: "1700000000" },
   decodedParams: {
-    sellToken: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-    buyToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    sellToken: "0x4200000000000000000000000000000000000006",
+    buyToken: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
     sellAmount: "1000000000000000000",
     buyAmount: "2000000000",
     receiver,
@@ -54,7 +54,7 @@ test("shows an untriggered stop-loss for the connected wallet", async () => {
       ? { ownerMappings: page([]) }
       : {
           conditionalOrderGenerators: page(
-            variables.chain === 1 ? [parent] : [],
+            variables.chain === 8453 ? [parent] : [],
           ),
         };
     return new Response(JSON.stringify({ data }));
@@ -62,13 +62,13 @@ test("shows an untriggered stop-loss for the connected wallet", async () => {
 
   const result = await loadStopLossOrders({ account: wallet });
 
-  expect(result.chains.find((chain) => chain.chainId === 1)).toMatchObject({
+  expect(result.chains.find((chain) => chain.chainId === 8453)).toMatchObject({
     status: "success",
     orders: [
       {
-        id: "1:stop-loss-1",
+        id: "8453:stop-loss-1",
         parentId: "stop-loss-1",
-        chainId: 1,
+        chainId: 8453,
         owner: wallet,
         funding: { kind: "direct" },
         status: OrderStatus.OPEN,
@@ -95,10 +95,10 @@ test("includes CowShed orders even when the parent has no resolved owner", async
     const data = query.includes("ownerMappings")
       ? {
           ownerMappings: page(
-            variables.chain === 1
+            variables.chain === 8453
               ? [
                   {
-                    chainId: 1,
+                    chainId: 8453,
                     owner: wallet,
                     address: shed,
                     addressType: "cowshed_proxy",
@@ -109,7 +109,7 @@ test("includes CowShed orders even when the parent has no resolved owner", async
         }
       : {
           conditionalOrderGenerators: page(
-            variables.chain === 1
+            variables.chain === 8453
               ? [parent, shedParent].filter((order) =>
                   owners.includes(order.owner),
                 )
@@ -123,11 +123,11 @@ test("includes CowShed orders even when the parent has no resolved owner", async
 
   expect(
     result.chains
-      .find((chain) => chain.chainId === 1)
+      .find((chain) => chain.chainId === 8453)
       ?.orders.map((order) => order.owner),
   ).toEqual([wallet, shed]);
   expect(
-    result.chains.find((chain) => chain.chainId === 1)?.orders[1],
+    result.chains.find((chain) => chain.chainId === 8453)?.orders[1],
   ).toMatchObject({
     owner: shed,
     receiver,
@@ -147,12 +147,12 @@ test("includes orders from every parent and CowShed ownership page", async () =>
     const { query, variables } = JSON.parse(String(init?.body));
     const ownership = query.includes("ownerMappings");
     let result = page<unknown>([]);
-    if (variables.chain === 1) {
+    if (variables.chain === 8453) {
       if (ownership) {
         result = variables.after
           ? page([
               {
-                chainId: 1,
+                chainId: 8453,
                 owner: wallet,
                 address: shed,
                 addressType: "cowshed_proxy",
@@ -197,42 +197,12 @@ test("includes orders from every parent and CowShed ownership page", async () =>
 
   expect(
     result.chains
-      .find((chain) => chain.chainId === 1)
+      .find((chain) => chain.chainId === 8453)
       ?.orders.map((order) => order.parentId),
   ).toEqual(["stop-loss-1", "last-page"]);
 });
 
-test("keeps successful chains visible when another chain is unavailable", async () => {
-  jest.spyOn(global, "fetch").mockImplementation(async (_url, init) => {
-    const { query, variables } = JSON.parse(String(init?.body));
-    const ownership = query.includes("ownerMappings");
-    const data = ownership
-      ? { ownerMappings: page([]) }
-      : {
-          conditionalOrderGenerators: page(
-            variables.chain === 1 ? [parent] : [],
-          ),
-        };
-    return new Response(JSON.stringify({ data }), {
-      status: !ownership && variables.chain === 100 ? 503 : 200,
-    });
-  });
-
-  const result = await loadStopLossOrders({ account: wallet });
-
-  expect(result.chains).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({
-        chainId: 1,
-        status: "success",
-        orders: [expect.objectContaining({ parentId: "stop-loss-1" })],
-      }),
-      { chainId: 100, status: "error", orders: [], error: expect.any(String) },
-    ]),
-  );
-});
-
-test("shows only this wallet's stop-loss parents once per chain", async () => {
+test("shows only this wallet's stop-loss parents once", async () => {
   const otherWallet = "0x5555555555555555555555555555555555555555";
   jest.spyOn(global, "fetch").mockImplementation(async (_url, init) => {
     const { query, variables } = JSON.parse(String(init?.body));
@@ -240,7 +210,7 @@ test("shows only this wallet's stop-loss parents once per chain", async () => {
       ? {
           ownerMappings: page([
             {
-              chainId: 1,
+              chainId: 8453,
               owner: otherWallet,
               address: otherWallet,
               addressType: "cowshed_proxy",
@@ -249,7 +219,7 @@ test("shows only this wallet's stop-loss parents once per chain", async () => {
         }
       : {
           conditionalOrderGenerators: page(
-            variables.chain === 1
+            variables.chain === 8453
               ? [
                   parent,
                   parent,
@@ -261,11 +231,8 @@ test("shows only this wallet's stop-loss parents once per chain", async () => {
                   },
                   { ...parent, eventId: "other-handler", handler: otherWallet },
                   { ...parent, eventId: "other-strategy", orderType: "TWAP" },
-                  { ...parent, eventId: "other-chain", chainId: 100 },
                 ]
-              : variables.chain === 42161
-                ? [{ ...parent, chainId: 42161 }]
-                : [],
+              : [],
           ),
         };
     return new Response(JSON.stringify({ data }));
@@ -275,7 +242,7 @@ test("shows only this wallet's stop-loss parents once per chain", async () => {
 
   expect(
     result.chains.flatMap((chain) => chain.orders.map((order) => order.id)),
-  ).toEqual(["1:stop-loss-1", "42161:stop-loss-1"]);
+  ).toEqual(["8453:stop-loss-1"]);
 });
 
 test("retains prices, token units and oracle settings before the order triggers", async () => {
@@ -285,7 +252,7 @@ test("retains prices, token units and oracle settings before the order triggers"
       ? { ownerMappings: page([]) }
       : {
           conditionalOrderGenerators: page(
-            variables.chain === 1 ? [parent] : [],
+            variables.chain === 8453 ? [parent] : [],
           ),
         };
     return new Response(JSON.stringify({ data }));
@@ -294,7 +261,7 @@ test("retains prices, token units and oracle settings before the order triggers"
   const result = await loadStopLossOrders({ account: wallet });
 
   expect(
-    result.chains.find((chain) => chain.chainId === 1)?.orders[0],
+    result.chains.find((chain) => chain.chainId === 8453)?.orders[0],
   ).toMatchObject({
     sellToken: {
       address: parent.decodedParams.sellToken.toLowerCase(),
@@ -336,29 +303,26 @@ test.each([undefined, null, "", " ", "invalid", "Infinity"])(
     });
 
     const result = await loadStopLossOrders({ account: wallet });
-    const [order] = result.chains.find((chain) => chain.chainId === 1)!.orders;
+    const [order] = result.chains.find((chain) => chain.chainId === 8453)!.orders;
     expect(order).toMatchObject({ createdAt: undefined });
   },
 );
 
-test.each([
-  {
-    chainId: 1 as const,
-    sellToken: "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
-    buyToken: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+test("retains known but unapproved token metadata on chain 8453", async () => {
+  // WBTC is in Base's catalog as metadata (classified volatile) but has no
+  // approved oracle route - the same shape as a historical order whose sell
+  // token was later de-approved. There's no deleted historicalTokens entry
+  // left to test with on any chain (see supportedTokens.ts), but this is the
+  // same underlying mechanism (findKnownToken falling back to catalog
+  // metadata for a known-but-unapproved token).
+  const fixture = {
+    chainId: 8453 as const,
+    sellToken: "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+    buyToken: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     sellSymbol: "WBTC",
     buySymbol: "USDC",
     sellDecimals: 8,
-  },
-  {
-    chainId: 100 as const,
-    sellToken: "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
-    buyToken: "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
-    sellSymbol: "WETH",
-    buySymbol: "USDC.e",
-    sellDecimals: 18,
-  },
-])("retains historical token metadata on chain $chainId", async (fixture) => {
+  };
   jest.spyOn(global, "fetch").mockImplementation(async (_url, init) => {
     const { query } = JSON.parse(String(init?.body));
     const data = query.includes("ownerMappings")
@@ -416,7 +380,7 @@ test("keeps partial fills attached to the stop-loss's single CoW order", async (
       ? { ownerMappings: page([]) }
       : {
           conditionalOrderGenerators: page(
-            variables.chain === 1 ? [partial] : [],
+            variables.chain === 8453 ? [partial] : [],
           ),
         };
     return new Response(JSON.stringify({ data }));
@@ -425,7 +389,7 @@ test("keeps partial fills attached to the stop-loss's single CoW order", async (
   const result = await loadStopLossOrders({ account: wallet });
 
   expect(
-    result.chains.find((chain) => chain.chainId === 1)?.orders,
+    result.chains.find((chain) => chain.chainId === 8453)?.orders,
   ).toMatchObject([
     {
       parentId: "stop-loss-1",
@@ -442,7 +406,7 @@ test("propagates resolved funding identity without changing owner or using recei
   const shed = "0x3333333333333333333333333333333333333333";
   serveOrders([{ ...parent, owner: shed, resolvedOwner: wallet }]);
 
-  const result = await loadStopLossOrders({ account: wallet, chainIds: [1] });
+  const result = await loadStopLossOrders({ account: wallet, chainIds: [8453] });
 
   expect(result.chains[0].orders[0]).toMatchObject({
     owner: shed,
@@ -468,7 +432,7 @@ test.each([null, undefined])(
   async (resolvedOwner) => {
     serveOrders([{ ...parent, resolvedOwner }]);
 
-    const result = await loadStopLossOrders({ account: wallet, chainIds: [1] });
+    const result = await loadStopLossOrders({ account: wallet, chainIds: [8453] });
 
     expect(result.chains[0].orders[0]).toMatchObject({
       owner: wallet,
@@ -500,7 +464,7 @@ test.each([
       },
     ]);
 
-    const result = await loadStopLossOrders({ account: wallet, chainIds: [1] });
+    const result = await loadStopLossOrders({ account: wallet, chainIds: [8453] });
 
     expect(result.chains[0]).toMatchObject({
       status: "success",
@@ -512,7 +476,7 @@ test.each([
 test("does not classify an account owner as direct when a different resolved funder exists", async () => {
   serveOrders([{ ...parent, resolvedOwner: receiver }]);
 
-  const result = await loadStopLossOrders({ account: wallet, chainIds: [1] });
+  const result = await loadStopLossOrders({ account: wallet, chainIds: [8453] });
 
   expect(result.chains[0].orders[0].funding).toEqual({
     kind: "scheduled",
@@ -529,7 +493,7 @@ function serveOrders(orders: unknown[]) {
     const data = query.includes("ownerMappings")
       ? { ownerMappings: page([]) }
       : {
-          conditionalOrderGenerators: page(variables.chain === 1 ? orders : []),
+          conditionalOrderGenerators: page(variables.chain === 8453 ? orders : []),
         };
     return new Response(JSON.stringify({ data }));
   });
@@ -542,7 +506,7 @@ test("retains the creation transaction for the chain's explorer", async () => {
   const result = await loadStopLossOrders({ account: wallet });
 
   expect(
-    result.chains.find((chain) => chain.chainId === 1)?.orders[0],
+    result.chains.find((chain) => chain.chainId === 8453)?.orders[0],
   ).toMatchObject({ transactionHash: hash });
 });
 
@@ -553,7 +517,7 @@ test("expires an Active untriggered parent using its absolute expiry", async () 
   const result = await loadStopLossOrders({ account: wallet });
 
   expect(
-    result.chains.find((chain) => chain.chainId === 1)?.orders[0].status,
+    result.chains.find((chain) => chain.chainId === 8453)?.orders[0].status,
   ).toBe(OrderStatus.EXPIRED);
 });
 
@@ -591,7 +555,7 @@ test("keeps fully executed sell and buy orders filled after expiry", async () =>
 
   expect(
     result.chains
-      .find((chain) => chain.chainId === 1)
+      .find((chain) => chain.chainId === 8453)
       ?.orders.map((order) => order.status),
   ).toEqual([OrderStatus.FULFILLED, OrderStatus.FULFILLED]);
 });
@@ -619,7 +583,7 @@ test("does not subtract surplus fees from the StopLoss sell amount or execution 
   const result = await loadStopLossOrders({ account: wallet });
 
   expect(
-    result.chains.find((chain) => chain.chainId === 1)?.orders[0],
+    result.chains.find((chain) => chain.chainId === 8453)?.orders[0],
   ).toMatchObject({
     status: OrderStatus.FULFILLED,
     executionPrice: "2100",
@@ -684,7 +648,7 @@ test("distinguishes cancellation and expiry for partially filled and unfilled or
 
   expect(
     result.chains
-      .find((chain) => chain.chainId === 1)
+      .find((chain) => chain.chainId === 8453)
       ?.orders.map((order) => order.status),
   ).toEqual([
     OrderStatus.PARTIALLY_FILLED_AND_CANCELLED,
@@ -702,14 +666,14 @@ test("does not report partial GraphQL data as a complete chain result", async ()
       ? { ownerMappings: page([]) }
       : {
           conditionalOrderGenerators: page(
-            variables.chain === 1 ? [parent] : [],
+            variables.chain === 8453 ? [parent] : [],
           ),
         };
     return new Response(
       JSON.stringify({
         data,
         errors:
-          !ownership && variables.chain === 1
+          !ownership && variables.chain === 8453
             ? [{ message: "Indexer unavailable" }]
             : undefined,
       }),
@@ -718,7 +682,7 @@ test("does not report partial GraphQL data as a complete chain result", async ()
 
   const result = await loadStopLossOrders({ account: wallet });
 
-  expect(result.chains.find((chain) => chain.chainId === 1)).toMatchObject({
+  expect(result.chains.find((chain) => chain.chainId === 8453)).toMatchObject({
     status: "error",
     orders: [],
     error: expect.any(String),
@@ -758,7 +722,7 @@ test("does not call a truncated page complete when its next cursor is missing", 
       ? { ownerMappings: page([]) }
       : {
           conditionalOrderGenerators:
-            variables.chain === 1
+            variables.chain === 8453
               ? {
                   ...page([parent]),
                   pageInfo: { hasNextPage: true, endCursor: null },
@@ -770,7 +734,7 @@ test("does not call a truncated page complete when its next cursor is missing", 
 
   const result = await loadStopLossOrders({ account: wallet });
 
-  expect(result.chains.find((chain) => chain.chainId === 1)).toMatchObject({
+  expect(result.chains.find((chain) => chain.chainId === 8453)).toMatchObject({
     status: "error",
     orders: [],
     error: expect.any(String),
