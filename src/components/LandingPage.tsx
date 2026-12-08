@@ -56,19 +56,19 @@ const questions = [
     id: "oracles",
     question: "Which oracles are used, and what should I check?",
     answer:
-      "The app uses a configured ETH or USD price-feed route and divides the sell price by the buy price. It uses ETH feeds when both configured tokens have them; otherwise it uses USD feeds. Sepolia uses fixed USD test feeds. Review both feed contract addresses, the network, underlying assets, quote currency, price direction, decimals, and maximum data age before signing. There is no custom-feed picker. Freshness checks do not prove a feed is correct or will remain accurate.",
+      "The app uses a configured ETH or USD price-feed route and divides the sell price by the buy price. It uses ETH feeds when both configured tokens have them; otherwise it uses USD feeds. Review both feed contract addresses, the network, underlying assets, quote currency, price direction, decimals, and maximum data age before signing. There is no custom-feed picker. Freshness checks do not prove a feed is correct or will remain accurate.",
   },
   {
     id: "networks",
     question: "Which tokens and networks can I use?",
     answer:
-      "The app supports Ethereum, Gnosis, Arbitrum, Base, Polygon, Avalanche, BNB Chain, Linea, Plasma, Robinhood, and Sepolia. The supported sell tokens, fixed buy token, and approved oracle routes depend on the network and current catalog. Sepolia uses WETH and test USDC. New-order availability can be limited while a network has no approved route. The creation form follows your connected wallet's network. Always check token contract addresses and the network in your order review.",
+      "This Stocks Maxxing build supports Base only. The supported sell tokens, fixed buy token, and approved oracle routes depend on the current catalog. New-order availability can be limited while a token has no approved route. The creation form follows your connected wallet's network. Always check token contract addresses and the network in your order review.",
   },
   {
     id: "stock-tokens",
     question: "Can I set a stop-loss for Stock Tokens?",
     answer:
-      "Yes. On Robinhood, you can sell supported Stock Tokens and funds into USDG. Their Chainlink price feeds update only during a 24/5 session. A stop-loss can still execute after the market closes while both prices are within the order's freshness timeout. If either price becomes stale, the order cannot trigger until both prices are fresh again.",
+      "Yes. On Base, you can sell supported Coinbase tokenized stocks (AAPLc, AMZNc, CRCLc, INTCc, METAc, MSFTc, MSTRc, NVDAc, SNDKc, SPCXc, TSLAc) into native USDC. Their Chainlink price feeds update only during a 24/5 session. A stop-loss can still execute after the market closes while both prices are within the order's freshness timeout. If either price becomes stale, the order cannot trigger until both prices are fresh again.",
   },
   {
     id: "approvals",

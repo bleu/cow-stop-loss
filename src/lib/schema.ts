@@ -1,6 +1,4 @@
 import { Address, isAddress } from "viem";
-import { mainnet, sepolia } from "viem/chains";
-import { normalize } from "viem/ens";
 import { literal, z } from "zod";
 
 import { calculateAmounts, slippagePercentSchema } from "./calculateAmounts";
@@ -8,7 +6,7 @@ import {
   configuredChainMaxAgeSeconds,
   configuredRouteMaxAgeSeconds,
 } from "./oracleRouter";
-import { ChainId, publicClientsFromIds } from "./publicClients";
+import { ChainId } from "./publicClients";
 import { getSupportedTokens } from "./supportedTokens";
 import type { IToken } from "./types";
 
@@ -45,24 +43,11 @@ export enum VALID_TO_VALUES_MAP {
   "1 year (max)" = 365 * 24 * 60 * 60,
 }
 
-const generateEnsSchema = (chainId: number) => {
-  if (chainId === mainnet.id || chainId === sepolia.id) {
-    return z
-      .string()
-      .min(1)
-      .refine((value) => value.includes(".eth"), {
-        message: "Provided address is invalid",
-      })
-      .transform(async (value) => {
-        const publicClient = publicClientsFromIds[chainId];
-        return (await publicClient.getEnsAddress({
-          name: normalize(value),
-        })) as Address;
-      })
-      .refine((value) => isAddress(value), {
-        message: "Provided address is invalid",
-      });
-  }
+// ENS resolution (.eth names) was only ever offered for mainnet and Sepolia;
+// Base never supported it. With networks restricted to Base only (see
+// .scratch/stocks-maxxing-base/spec.md), that branch is permanently
+// unreachable, so this always resolves to the plain address schema.
+const generateEnsSchema = (_chainId: number) => {
   return basicAddressSchema;
 };
 

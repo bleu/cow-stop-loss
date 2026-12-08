@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { getAddress, isAddress } from "viem";
 
-import { type ChainId, robinhood } from "#/lib/publicClients";
+import { type ChainId } from "#/lib/publicClients";
 import { TOKEN_CATALOG } from "#/lib/tokenCatalog";
 
 type ImageAttributes = React.DetailedHTMLProps<
@@ -21,25 +21,19 @@ type ImageFallbackProps = Omit<ImageAttributes, "src"> & {
 const tokenUrlRoot =
   "https://raw.githubusercontent.com/cowprotocol/token-lists/main/src/public/images";
 
-export const cowprotocolTokenLogoUrl = (address?: string, chainId?: ChainId) =>
+// chainId is a plain number, not ChainId: both callers below also pass the
+// literal 1 (mainnet) as a deliberate fallback, since these community image
+// repos often only host a canonical asset's logo under chain 1 regardless of
+// which chain it's actually being displayed on.
+export const cowprotocolTokenLogoUrl = (address?: string, chainId?: number) =>
   `${tokenUrlRoot}/${chainId}/${address}/logo.png`;
 
-const chainIdToName: Record<ChainId, string | null> = {
-  1: "ethereum",
-  100: "xdai",
-  11155111: "ethereum",
-  42161: "arbitrum",
+const chainIdToName: Partial<Record<number, string | null>> = {
   8453: "base",
-  137: "polygon",
-  43114: "avalanchec",
-  56: "smartchain",
-  59144: "linea",
-  9745: "plasma",
-  [robinhood.id]: null,
 };
 
-export function trustTokenLogoUrl(address?: string, chainId?: ChainId) {
-  const name = chainIdToName[chainId || 1];
+export function trustTokenLogoUrl(address?: string, chainId?: number) {
+  const name = chainIdToName[chainId || 8453];
   if (!name) return undefined;
   return `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/${name}/assets/${address}/logo.png`;
 }

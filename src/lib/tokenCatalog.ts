@@ -5,15 +5,21 @@ import {
   type ChainId,
   isConfiguredChainId,
   isSupportedChainId,
-  robinhood,
 } from "./publicClients";
+import data from "./tokenCatalogData.json";
+
+// Robinhood Chain (4663) is not a wallet-selectable network in this Stocks
+// Maxxing demo (see .scratch/stocks-maxxing-base/spec.md), but its catalog
+// data is intentionally kept, not deleted, in tokenCatalogData.json. This
+// numeric id lets the few checks below that still reference it compile
+// without reintroducing a wallet-connectable Robinhood chain.
+const ROBINHOOD_CHAIN_ID = 4663;
 
 // Chains with a reviewed 24/5 tokenized-stock exception (see docs/token-catalog.md).
 // This mirrors scripts/token_catalog/snapshot.py's STOCK_SESSION_CHAINS allowlist;
 // keep both in sync. Each chain here has its own dated oracle review — this is an
 // explicit allowlist, not a general bypass for any chain.
-const STOCK_SESSION_CHAIN_IDS: ReadonlySet<number> = new Set([robinhood.id, 8453]);
-import data from "./tokenCatalogData.json";
+const STOCK_SESSION_CHAIN_IDS: ReadonlySet<number> = new Set([ROBINHOOD_CHAIN_ID, 8453]);
 
 export type AssetClass =
   "volatile" | "usd-pegged" | "usd-linked" | "other-stable" | "unknown";
@@ -37,12 +43,6 @@ export interface CatalogToken {
   logoURI: string;
 }
 
-function catalogChainId(chainId: number): ChainId {
-  if (!isConfiguredChainId(chainId))
-    throw new Error(`Unsupported catalog chain: ${chainId}`);
-  return chainId;
-}
-
 function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -58,15 +58,22 @@ function assetClass(value: unknown): AssetClass {
     : "unknown";
 }
 
-export const TOKEN_CATALOG: CatalogToken[] = data.tokens.map((token) => ({
-  chainId: catalogChainId(token.chainId),
-  address: token.address as Address,
-  symbol: token.symbol,
-  name: token.name,
-  decimals: token.decimals,
-  logoURI: token.logoURI,
-  assetClass: assetClass(record(token).assetClass),
-}));
+// tokenCatalogData.json intentionally still contains entries for chains this
+// demo doesn't configure (e.g. the 33 Robinhood Stock Tokens and the other
+// 8 mainnets) — hidden, not deleted, per .scratch/stocks-maxxing-base/spec.md.
+// Filter here instead of asserting/throwing, since that data is expected and
+// not an error.
+export const TOKEN_CATALOG: CatalogToken[] = data.tokens
+  .filter((token) => isConfiguredChainId(token.chainId))
+  .map((token) => ({
+    chainId: token.chainId as ChainId,
+    address: token.address as Address,
+    symbol: token.symbol,
+    name: token.name,
+    decimals: token.decimals,
+    logoURI: token.logoURI,
+    assetClass: assetClass(record(token).assetClass),
+  }));
 
 function reviewedDecision(value: unknown, decision: string): boolean {
   const review = record(value);
@@ -170,7 +177,7 @@ export function catalogUnavailableReason(chainId: ChainId): string | undefined {
   const chain = record(record(record(data).chains)[String(chainId)]);
   if (!isSupportedChainId(chainId))
     return "Stop-loss orders are unavailable on this network.";
-  const expectedStatus = chainId === robinhood.id ? "pilot-only" : "approved";
+  const expectedStatus = chainId === ROBINHOOD_CHAIN_ID ? "pilot-only" : "approved";
   if (
     chain.status === expectedStatus &&
     ["executionEvidence", "arithmeticBoundsEvidence", "reviewDate"].every(
@@ -191,7 +198,8 @@ const TOKEN_ORACLE_APPROVALS: Partial<
   Record<ChainId, Record<string, OracleApprovals>>
 > = {};
 for (const token of data.tokens) {
-  const chainId = catalogChainId(token.chainId);
+  if (!isConfiguredChainId(token.chainId)) continue;
+  const chainId = token.chainId;
   const parsed = parseOracleApprovals(token);
   (TOKEN_ORACLES[chainId] ??= {})[token.address.toLowerCase()] = parsed.oracles;
   (TOKEN_ORACLE_APPROVALS[chainId] ??= {})[token.address.toLowerCase()] =
@@ -218,17 +226,7 @@ function requireCatalogToken(chainId: ChainId, address: string): CatalogToken {
 }
 
 export const USD_TOKENS = {
-  1: requireCatalogToken(1, data.usdTokens["1"]),
-  100: requireCatalogToken(100, data.usdTokens["100"]),
-  42161: requireCatalogToken(42161, data.usdTokens["42161"]),
   8453: requireCatalogToken(8453, data.usdTokens["8453"]),
-  137: requireCatalogToken(137, data.usdTokens["137"]),
-  43114: requireCatalogToken(43114, data.usdTokens["43114"]),
-  56: requireCatalogToken(56, data.usdTokens["56"]),
-  59144: requireCatalogToken(59144, data.usdTokens["59144"]),
-  9745: requireCatalogToken(9745, data.usdTokens["9745"]),
-  11155111: requireCatalogToken(11155111, data.usdTokens["11155111"]),
-  [robinhood.id]: requireCatalogToken(robinhood.id, data.usdTokens["4663"]),
 } satisfies Record<ChainId, CatalogToken>;
 
 export function findTokenOracles(

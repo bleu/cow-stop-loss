@@ -1,12 +1,14 @@
-# CoW Stop Loss
+# CoW Stop Loss — Stocks Maxxing (Base-only demo)
+
+**This branch is a Base-only demo for Base's "Stocks Maxxing" program and is not intended to merge to `main`.** It restricts the app below to Base (8453) only and adds stop-loss support for 11 of Coinbase's tokenized stocks on Base. The underlying multi-chain app this was forked from is described in the rest of this README and its docs; see `.scratch/stocks-maxxing-base/spec.md` for what changed and why.
 
 A standalone app to create, review, and cancel exact-sell stop-loss orders on CoW Protocol. Use `Connect wallet` to open RainbowKit and select a browser wallet or WalletConnect. The app does not require a Safe frame or Safe gateway.
 
 The app is in public testing. Bugs can cause orders to fail or result in loss of funds. New orders are limited to $10,000 USD each, based on the current value of the sell amount. This is an app-side check when creating an order, not a cap on total orders or execution value. Please report problems through [GitHub issues](https://github.com/bleu/cow-stop-loss/issues/new).
 
-Orders for the connected account and its CowShed proxies appear in one list across Ethereum, Gnosis, Arbitrum, Base, Polygon, Avalanche, BNB Chain, Linea, Plasma, Robinhood, and Sepolia. Sepolia is marked as a testnet. Connection and browsing do not switch the wallet chain. The header's network control requests a wallet chain switch only when you select a network. Use the list's chain and status filters to narrow the list; both default to `All`. Open the header account button to disconnect.
+On this branch, orders for the connected account and its CowShed proxies appear in one list for Base only. Connection and browsing do not switch the wallet chain. Use the list's status filter to narrow the list; it defaults to `All`. Open the header account button to disconnect.
 
-Ten mainnets support new stop-loss orders with reviewed sell lists. Gnosis and BNB Chain buy USDT. Robinhood buys USDG. The other seven mainnets buy native USDC. Sepolia offers WETH into the existing USDC test token with fixed test feeds. Existing orders support approval repair and cancellation when their ownership and state permit it. See [Supported networks](docs/supported-networks.md) and [Token catalog](docs/token-catalog.md) for the exact allowlist, feed checks, and accepted oracle limits.
+Base supports new stop-loss orders with a reviewed sell list, buying native USDC, including 11 Coinbase tokenized stocks (AAPLc, AMZNc, CRCLc, INTCc, METAc, MSFTc, MSTRc, NVDAc, SNDKc, SPCXc, TSLAc). Existing orders support approval repair and cancellation when their ownership and state permit it. See [Supported networks](docs/supported-networks.md) and [Token catalog](docs/token-catalog.md) for the exact allowlist, feed checks, and accepted oracle limits.
 
 Approved routes use an exact sell amount, trigger price, limit price, and one fixed USD buy token per chain. Dollar-pegged and dollar-linked tokens are excluded from sells. Arbitrary token imports, manual feed overrides, and exact-buy mode are not supported.
 
@@ -37,7 +39,7 @@ Set this optional value in `.env.local` before starting or building Next.js:
 NEXT_PUBLIC_DRPC_KEY=your-public-drpc-key
 ```
 
-All supported chains use this key with their own dRPC endpoints. Without a key, each chain uses its public RPC default. Robinhood uses `https://robinhood-rpc.publicnode.com`. The key is visible in the browser; use a key intended for public browser use. Restart the development server or rebuild the deployed app after changing the key. See [RPC configuration](docs/supported-networks.md#rpc-configuration) for details.
+Base uses this key with its own dRPC endpoint. Without a key, Base uses its public RPC default. The key is visible in the browser; use a key intended for public browser use. Restart the development server or rebuild the deployed app after changing the key. See [RPC configuration](docs/supported-networks.md#rpc-configuration) for details.
 
 ## WalletConnect setup
 
@@ -50,7 +52,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 Use a WalletConnect project ID and allow the app's origin in that project's settings. Set `NEXT_PUBLIC_APP_URL` to the deployed app URL in production. It is used for wallet connection metadata. Without this value, the browser's current origin is used. These two values are public client configuration. Do not place private keys or package tokens in `NEXT_PUBLIC_` variables.
 
-Without a project ID, WalletConnect is hidden. Browser wallet connection remains available in the connect modal. Enable testnets in the wallet when needed; Sepolia orders remain visible regardless of the connected wallet chain.
+Without a project ID, WalletConnect is hidden. Browser wallet connection remains available in the connect modal.
 
 RainbowKit 2.2.0 is pinned with a pnpm patch in `patches/`. The patch removes its automatic chain switch during connection. Keep this behavior when upgrading RainbowKit: only an explicit selection in the header can request a chain switch.
 

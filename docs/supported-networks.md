@@ -1,6 +1,13 @@
 # Supported networks
 
-The standalone app supports new orders and order history on Ethereum (1), Gnosis (100), Arbitrum One (42161), Base (8453), Polygon (137), Avalanche (43114), BNB Chain (56), Linea (59144), Plasma (9745), and Robinhood (4663). Each mainnet has an explicit sell list. See the [supported-token table](token-catalog.md#supported-tokens).
+**On this Stocks Maxxing demo branch, the app is restricted to Base (8453)
+only** — see `.scratch/stocks-maxxing-base/spec.md`. The rest of this page
+describes the full multi-chain app this branch was forked from; the other
+networks' catalog data (including the 33 Robinhood Stock Tokens) is still in
+`scripts/catalog-*.json`, hidden rather than deleted, so it's cheap to restore
+on a non-demo branch.
+
+The standalone app (on `main`) supports new orders and order history on Ethereum (1), Gnosis (100), Arbitrum One (42161), Base (8453), Polygon (137), Avalanche (43114), BNB Chain (56), Linea (59144), Plasma (9745), and Robinhood (4663). Each mainnet has an explicit sell list. See the [supported-token table](token-catalog.md#supported-tokens).
 
 Sepolia (11155111) remains available for tests. Ink and Solana are excluded. The app connects through Wagmi and RainbowKit and does not require a Safe frame or Safe gateway.
 
