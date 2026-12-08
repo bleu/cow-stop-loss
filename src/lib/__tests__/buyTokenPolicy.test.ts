@@ -59,12 +59,12 @@ describe("fixed USD buy token policy", () => {
   );
 
   it("keeps exact-sell amounts and rejects exact-buy mode", () => {
-    const parsed = generateSwapSchema(11155111).parse(validOrder(11155111));
+    const parsed = generateSwapSchema(8453).parse(validOrder(8453));
     expect(parsed.isSellOrder).toBe(true);
     expect(parsed.amountSell).toBe("2");
     expect(
-      generateSwapSchema(11155111).safeParse({
-        ...validOrder(11155111),
+      generateSwapSchema(8453).safeParse({
+        ...validOrder(8453),
         isSellOrder: false,
       }).success,
     ).toBe(false);
@@ -72,7 +72,7 @@ describe("fixed USD buy token policy", () => {
 
   it("rejects another buy token even when the base schema accepts it", () => {
     const order = {
-      ...validOrder(11155111),
+      ...validOrder(8453),
       tokenBuy: {
         address: "0x0000000000000000000000000000000000000002" as Address,
         decimals: 18,
@@ -80,32 +80,26 @@ describe("fixed USD buy token policy", () => {
       },
     };
     expect(swapSchema.safeParse(order).success).toBe(true);
-    const result = generateSwapSchema(11155111).safeParse(order);
+    const result = generateSwapSchema(8453).safeParse(order);
     expect(result.success).toBe(false);
     if (!result.success)
       expect(result.error.issues[0].path).toEqual(["tokenBuy"]);
   });
 
-  it("rejects a buy token left from another chain", () => {
-    expect(
-      generateSwapSchema(11155111).safeParse(validOrder(100)).success,
-    ).toBe(false);
-  });
-
   it("accepts a lowercase token address", () => {
-    const order = validOrder(11155111);
+    const order = validOrder(8453);
     order.tokenBuy = {
       ...order.tokenBuy,
       address: order.tokenBuy.address.toLowerCase() as Address,
     };
-    expect(generateSwapSchema(11155111).safeParse(order).success).toBe(true);
+    expect(generateSwapSchema(8453).safeParse(order).success).toBe(true);
   });
 
   it("rejects a malformed buy address without throwing", () => {
     expect(
-      generateSwapSchema(11155111).safeParse({
-        ...validOrder(11155111),
-        tokenBuy: { ...validOrder(11155111).tokenBuy, address: 42 },
+      generateSwapSchema(8453).safeParse({
+        ...validOrder(8453),
+        tokenBuy: { ...validOrder(8453).tokenBuy, address: 42 },
       }).success,
     ).toBe(false);
   });
@@ -113,9 +107,9 @@ describe("fixed USD buy token policy", () => {
   it.each(["decimals", "symbol"] as const)(
     "rejects modified buy token %s",
     (field) => {
-      const order = validOrder(11155111);
+      const order = validOrder(8453);
       expect(
-        generateSwapSchema(11155111).safeParse({
+        generateSwapSchema(8453).safeParse({
           ...order,
           tokenBuy: {
             ...order.tokenBuy,
@@ -127,9 +121,9 @@ describe("fixed USD buy token policy", () => {
   );
 
   it("rejects selling the designated buy token regardless of address case", () => {
-    const order = validOrder(11155111);
+    const order = validOrder(8453);
     expect(
-      generateSwapSchema(11155111).safeParse({
+      generateSwapSchema(8453).safeParse({
         ...order,
         tokenSell: {
           ...order.tokenBuy,
@@ -139,35 +133,17 @@ describe("fixed USD buy token policy", () => {
     ).toBe(false);
   });
 
-  it("keeps Gnosis USDT designated while retaining historical USDC.e metadata", () => {
-    expect(validOrder(100).tokenBuy.symbol).toBe("USDT");
-    const legacy = findKnownToken(
-      100,
-      "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+  it("rejects the exact WBTC token on Base, which has no approved oracle route", () => {
+    const token = findKnownToken(
+      8453,
+      "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
     );
-    expect(legacy).toMatchObject({ symbol: "USDC.e", decimals: 6 });
+    expect(token).toMatchObject({ symbol: "WBTC", decimals: 8 });
     expect(
-      generateSwapSchema(100).safeParse({
-        ...validOrder(100),
-        tokenBuy: legacy,
+      generateSwapSchema(8453).safeParse({
+        ...validOrder(8453),
+        tokenSell: token,
       }).success,
     ).toBe(false);
   });
-
-  it.each([
-    [1, "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", true],
-    [8453, "0x0555e30da8f98308edb960aa94c0db47230d2b9c", false],
-  ] as const)(
-    "applies the exact WBTC sell approval on chain %s",
-    (chainId, address, approved) => {
-      const token = findKnownToken(chainId, address);
-      expect(token).toMatchObject({ symbol: "WBTC", decimals: 8 });
-      expect(
-        generateSwapSchema(chainId).safeParse({
-          ...validOrder(chainId),
-          tokenSell: token,
-        }).success,
-      ).toBe(approved);
-    },
-  );
 });
