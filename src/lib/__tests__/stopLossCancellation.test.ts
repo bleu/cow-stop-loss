@@ -17,7 +17,7 @@ const hash = `0x${"ab".repeat(32)}` as const;
 const order: StopLossOrder = {
   id: "1:creation",
   parentId: "creation",
-  chainId: 1,
+  chainId: 8453,
   owner,
   hash,
   status: OrderStatus.OPEN,
@@ -99,7 +99,7 @@ test("builds only the selected order removal through the pinned CowShed factory"
   });
   expect(prepared.transaction).toMatchObject({
     account,
-    chainId: 1,
+    chainId: 8453,
     to: factory,
     value: BigInt(0),
   });

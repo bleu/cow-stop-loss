@@ -1,5 +1,3 @@
-import type { ContractFunctionParameters, PublicClient } from "viem";
-
 import { supportedChainIds } from "#/lib/publicClients";
 import { getSupportedTokens } from "#/lib/supportedTokens";
 import { fetchWalletTokenValues } from "#/lib/walletTokenValues";
@@ -9,44 +7,12 @@ import {
   walletTokenRpc,
 } from "#/test/walletTokenRpc";
 
-it("values Sepolia wallet tokens with static zero-round feeds", async () => {
-  const client = {
-    getBlock: jest.fn(async () => ({
-      number: BigInt(123),
-      timestamp: BigInt(1795541964),
-    })),
-    multicall: jest.fn(
-      async ({ contracts }: { contracts: ContractFunctionParameters[] }) =>
-        contracts.map(({ functionName }) => ({
-          status: "success",
-          result:
-            functionName === "balanceOf"
-              ? BigInt("1000000000000000000")
-              : functionName === "decimals"
-                ? 18
-                : [
-                    BigInt(0),
-                    BigInt("1000000000000000"),
-                    BigInt(0),
-                    BigInt(1721741040),
-                    BigInt(0),
-                  ],
-        })),
-    ),
-  } as unknown as PublicClient;
-  const snapshot = await fetchWalletTokenValues({
-    chainId: 11155111,
-    account: TOKEN_WALLET,
-    client,
-  });
-  expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "WETH"),
-  ).toMatchObject({
-    balance: BigInt("1000000000000000000"),
-    usdPrice: 0.001,
-    usdValue: 0.001,
-  });
-});
+// The former "static zero-round feeds" test exercised Sepolia-only tolerance
+// for a zero roundId/answeredInRound (see oracleRouter.ts's now-dead
+// `staticFeed = chainId === sepolia.id` branch). Base gets no such exception,
+// so a zero round is correctly treated as invalid here - that behavior is
+// covered by "keeps the balance but omits a %s USD estimate" below
+// ("missing round" case), and this test had no equivalent left to assert.
 
 function expectPinnedReads(rpc: ReturnType<typeof walletTokenRpc>) {
   const [blockRead, ...batches] = rpc.calls;
@@ -60,7 +26,7 @@ function expectPinnedReads(rpc: ReturnType<typeof walletTokenRpc>) {
 
 it("loads exact token balances and USD values at a pinned block", async () => {
   const rpc = walletTokenRpc();
-  const { sellTokens } = getSupportedTokens(1);
+  const { sellTokens } = getSupportedTokens(8453);
   const weth = sellTokens.find(({ token }) => token.symbol === "WETH")!;
   const btc = sellTokens.find(({ token }) => token.symbol === "cbBTC")!;
   rpc.setBalance(weth.token.address, BigInt("2450000000000000001"));
@@ -69,7 +35,7 @@ it("loads exact token balances and USD values at a pinned block", async () => {
   rpc.setFeed(btc.oracles.USD!, BigInt("97240000000000000000000"), 18);
 
   const snapshot = await fetchWalletTokenValues({
-    chainId: 1,
+    chainId: 8453,
     account: TOKEN_WALLET,
     client: rpc.client,
   });
@@ -117,7 +83,7 @@ it.each(supportedChainIds)(
 
 it("keeps zero, missing balances, and missing prices distinct", async () => {
   const rpc = walletTokenRpc();
-  const { sellTokens } = getSupportedTokens(1);
+  const { sellTokens } = getSupportedTokens(8453);
   const weth = sellTokens.find(({ token }) => token.symbol === "WETH")!;
   const link = sellTokens.find(({ token }) => token.symbol === "LINK")!;
   const btc = sellTokens.find(({ token }) => token.symbol === "cbBTC")!;
@@ -126,7 +92,7 @@ it("keeps zero, missing balances, and missing prices distinct", async () => {
   rpc.setFeed(link.oracles.USD!, BigInt("1420000000"));
   rpc.setBalance(btc.token.address, BigInt("3500000"));
   const snapshot = await fetchWalletTokenValues({
-    chainId: 1,
+    chainId: 8453,
     account: TOKEN_WALLET,
     client: rpc.client,
   });
@@ -147,12 +113,12 @@ it("keeps zero, missing balances, and missing prices distinct", async () => {
 
 it("omits balance calls without a wallet and still reads approved USD prices", async () => {
   const rpc = walletTokenRpc();
-  const weth = getSupportedTokens(1).sellTokens.find(
+  const weth = getSupportedTokens(8453).sellTokens.find(
     ({ token }) => token.symbol === "WETH",
   )!;
   rpc.setFeed(weth.oracles.USD!, BigInt("268000000000"));
   const snapshot = await fetchWalletTokenValues({
-    chainId: 1,
+    chainId: 8453,
     client: rpc.client,
   });
   expect(
@@ -175,7 +141,7 @@ it.each([
   "keeps the balance but omits a %s USD estimate",
   async (_label, answer, updatedAt, roundId, answeredInRound) => {
     const rpc = walletTokenRpc();
-    const weth = getSupportedTokens(1).sellTokens.find(
+    const weth = getSupportedTokens(8453).sellTokens.find(
       ({ token }) => token.symbol === "WETH",
     )!;
     rpc.setBalance(weth.token.address, BigInt("1000000000000000000"));
@@ -188,7 +154,7 @@ it.each([
       answeredInRound,
     );
     const snapshot = await fetchWalletTokenValues({
-      chainId: 1,
+      chainId: 8453,
       account: TOKEN_WALLET,
       client: rpc.client,
     });

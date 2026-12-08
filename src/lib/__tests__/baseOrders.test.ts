@@ -2,67 +2,74 @@ import { configuredTokenRoute } from "../oracleRouter";
 import { getSupportedTokens } from "../supportedTokens";
 
 const weth = {
-  address: "0x0bd7d308f8e1639fab988df18a8011f41eacad73",
+  address: "0x4200000000000000000000000000000000000006",
   symbol: "WETH",
   decimals: 18,
 } as const;
-const usdg = {
-  address: "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
-  symbol: "USDG",
+const usdc = {
+  address: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  symbol: "USDC",
   decimals: 6,
 } as const;
 
-it("offers the reviewed Robinhood sell set in a normal build", () => {
-  const { sellTokens, buyToken, unavailableReason } = getSupportedTokens(4663);
+it("offers the reviewed Base sell set, including Coinbase tokenized stocks, in a normal build", () => {
+  const { sellTokens, buyToken, unavailableReason } = getSupportedTokens(8453);
   expect(unavailableReason).toBeUndefined();
-  expect(buyToken.token).toMatchObject(usdg);
-  expect(sellTokens.map(({ token }) => token.symbol).sort()).toEqual([
-    "AAPL",
-    "AMD",
-    "AMZN",
-    "ASML",
-    "BABA",
-    "CLSK",
-    "COIN",
-    "CRCL",
-    "CRWV",
-    "DELL",
-    "ENA",
-    "EWY",
-    "GME",
-    "GOOGL",
-    "INTC",
-    "IONQ",
-    "LINK",
-    "META",
-    "MSFT",
-    "MSTR",
-    "MU",
-    "NBIS",
-    "NVDA",
-    "ORCL",
-    "PLTR",
-    "QQQ",
-    "RGTI",
-    "RKLB",
-    "SLV",
-    "SNDK",
-    "SPCX",
-    "SPY",
-    "TSLA",
-    "TSM",
-    "USO",
-    "WBTC",
-    "WETH",
-  ]);
+  expect(buyToken.token).toMatchObject(usdc);
+  expect(sellTokens.map(({ token }) => token.symbol).sort()).toEqual(
+    [
+      "AAPLc",
+      "AAVE",
+      "AERO",
+      "AMP",
+      "AMZNc",
+      "AVNT",
+      "AXL",
+      "axlOP",
+      "axlWBTC",
+      "cbADA",
+      "cbBTC",
+      "cbDOGE",
+      "cbLTC",
+      "cbXRP",
+      "cbZEC",
+      "COMP",
+      "CRCLc",
+      "DEGEN",
+      "HOME",
+      "INTCc",
+      "LINK",
+      "METAc",
+      "MLN",
+      "Mog",
+      "MORPHO",
+      "MSFTc",
+      "MSTRc",
+      "NVDAc",
+      "PEPE",
+      "RSR",
+      "SNDKc",
+      "SNX",
+      "SOL",
+      "SPCXc",
+      "tBTC",
+      "TSLAc",
+      "VIRTUAL",
+      "VVV",
+      "WELL",
+      "WETH",
+      "YFI",
+      "ZRO",
+    ].sort(),
+  );
   expect(
     configuredTokenRoute({
-      chainId: 4663,
+      chainId: 8453,
       tokenSell: weth,
-      tokenBuy: usdg,
+      tokenBuy: usdc,
     }),
   ).toMatchObject({
-    tokenSellOracle: "0x78f3556b67e17df817d51ef5a990cdaf09e8d3a9",
-    tokenBuyOracle: "0x61b7e5650328764b076a108eff5fa7282a1b9ad2",
+    tokenSellOracle: "0x50015f8b17fb2c290dde41fdc246ed0dcee93a8b",
+    tokenBuyOracle: "0x7e860098f58bbfc8648a4311b374b1d669a2bc6b",
   });
 });
