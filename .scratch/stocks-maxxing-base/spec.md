@@ -20,35 +20,77 @@ Adapt CoW Stop Loss for Base's "Stocks Maxxing" program:
 - [x] `.gitignore`: added `/thoughts/` (commit `a9caae7`)
 - [x] Research: real Base tokenized-stock tokens + Chainlink feeds identified and
       on-chain/API verified (see below) — do not redo, data is final.
-- [ ] Code: generalize the `marketHours` 24/5 stock-feed exception in
-      `src/lib/tokenCatalog.ts` beyond `robinhood.id` to also cover Base.
-- [ ] Data: add 18 new token approvals to `scripts/catalog-policy.json` for
-      chainId 8453 (Base already has chain-level `status: "approved"`, no chain
-      entry change needed).
-- [ ] Data: add a Coinbase Base metadata source to `scripts/catalog-sources.json`
-      analogous to the Robinhood registry source.
-- [ ] Pipeline: regenerate `src/lib/tokenCatalogData.json` / `.cache/token-catalog`
-      via `scripts/catalog.py` (need to read `scripts/token_catalog/*.py` first —
-      not yet read in detail).
-- [ ] Images: source/pin token icons for the 18 new tokens (Coinbase provides
-      `icon_url` per token in its API response).
-- [ ] Docs: update `docs/token-catalog.md` (new "Base Stock Tokens" section,
-      mirroring the existing Robinhood Chain section) and `docs/supported-networks.md`.
+- [x] Code: generalized the `marketHours` 24/5 stock-feed exception in BOTH
+      `src/lib/tokenCatalog.ts` (commit `13d8cbd`, part of the same commit as the
+      data) AND, more importantly, `scripts/token_catalog/snapshot.py` +
+      `expansion.py` (commit `fe3ad4e`) — the Python validator is what actually
+      gates `scripts/catalog-policy.json`/CI, and it had the SAME Robinhood-only
+      restriction duplicated, which the original plan almost missed.
+- [x] Data: ran the real `scripts/catalog.py scan` + `stage` pipeline (not
+      hand-edited JSON) against a hand-written evidence file. **11 of the
+      original 18 candidates passed and are now live in `catalog-policy.json`**:
+      AAPLc, AMZNc, CRCLc, INTCc, METAc, MSFTc, MSTRc, NVDAc, SNDKc, SPCXc, TSLAc.
+      **7 were dropped** (AMD, ANT, GOOGL, NFLX, NOW, ORCL, PLTR) — live staging
+      showed their actual current Base feed is a plain `RefPrice`/`low`-category
+      reference, not the multiplier-inclusive `primaryTokenizedPrice`/`custom`
+      feed the exception requires. This is a real, moving-target finding (Coinbase/
+      Chainlink were visibly promoting feed categories between scans minutes
+      apart during this session) — not a bug in the plan. Commit `13d8cbd`.
+- [x] Pipeline: regenerated `src/lib/tokenCatalogData.json` via `scripts/catalog.py
+      generate`; `scripts/catalog.py check` (the offline gate `pnpm catalog prepare
+      --check` runs) and all 157 `scripts/test_catalog*.py` tests pass against the
+      real updated data.
+- [x] Images: the 11 new icons came from Coinbase's `icon_url` fields, downloaded
+      and hashed automatically by `stage()` — not committed to git (`public/assets/
+      tokens/*` is gitignored by design; regenerated via `scripts/catalog.py prepare`,
+      which needs network access, same as every other token image).
+- [x] Docs: updated `docs/token-catalog.md` (new "Base Stock Tokens" section,
+      corrected counts: 242 approved sells / 371 catalog contracts / 278 feed rows)
+      and `docs/supported-networks.md`. Commit `56d6c03`.
+- [ ] **Not done / known gap**: `scripts/catalog-metadata-sources.json`'s pinned
+      CoinGecko Base list (`cg8453`, sha256 `36d1b2f9...`) is now stale relative to
+      live CoinGecko (which already lists symbols like `AAPLC` for these tokens with
+      different casing than the live on-chain `AAPLc`). My `metadataOverrides`
+      correct this per-token, which is correct and sufficient — just noting the
+      pinned source itself could be refreshed separately if anyone wants to reduce
+      override count later. Not a blocker, not touched further here.
+- [ ] **Not verified**: TypeScript/Jest side. This sandbox has no `NPM_TOKEN` for
+      the private `@bleu/ui` package, so `pnpm install` fails and `tsc`/`jest`/
+      `lint`/`build` could not be run at all in this environment. The
+      `src/lib/tokenCatalog.ts` change is small (added a `STOCK_SESSION_CHAIN_IDS`
+      Set, replaced one `===` with `.has()`) and was reviewed by hand, but it has
+      **not** been type-checked or test-run. Flag this explicitly to the user/in
+      any PR description — don't claim it passed. If a future session has a working
+      `NPM_TOKEN`, run `pnpm install && pnpm exec tsc --noEmit && pnpm test:jest
+      --runInBand && pnpm lint && pnpm build` before considering this branch done.
 - [ ] Network restriction: trim `src/lib/publicClients.ts` (`walletChains`,
       `chainNames`, `DRPC_NETWORKS`, `RPC_PROVIDERS`, `publicClientsFromNames/Ids`),
       `src/lib/chainInfo.ts` (`CHAIN_INFO`), `src/lib/chainAssets.ts` to Base only.
       Let `tsc --noEmit` find every downstream file that still references a
-      removed chain (`satisfies Record<ChainId, ...>` patterns will force this).
+      removed chain (`satisfies Record<ChainId, ...>` patterns will force this) —
+      **except `tsc` doesn't work here (see above)**, so this trim has to be done
+      by careful manual grep/read instead of leaning on the type checker. Budget
+      extra care and re-reading for this reason.
   - **Decision**: "only Base" is read literally — Sepolia and Robinhood are also
     dropped, not just the other 8 mainnets. This breaks tests that use Sepolia's
     synthetic fixed-test-feed as a safe sandbox (README: "Sepolia offers only WETH
     into the existing 18-decimal USDC test token, with fixed test feeds"). Those
     tests will need Base-native fixtures instead. Flagging this trade-off; proceeding
     per literal instruction since it's all on an isolated branch.
-- [ ] README.md: update the chain list / "Ten mainnets..." language.
+  - Also decide: does dropping Robinhood as a *network* mean the 33 Robinhood
+    Stock Tokens / 4 crypto sells become entirely unreachable code, or should
+    their catalog entries just become inert (chain not in `walletChains` anymore,
+    but data harmlessly stays in `tokenCatalogData.json`)? Leaning toward: don't
+    touch the Robinhood catalog data at all, just remove Robinhood from the
+    chain-selection UI/config surface — simpler, less risky, and the stale data
+    is harmless (unreachable without the chain being selectable).
+- [ ] README.md: update the chain list / "Ten mainnets..." language, and the new
+      Base-stock-token mention.
 - [ ] Run full check suite and fix fallout: `python3 -m unittest discover -s scripts
-      -p 'test_catalog*.py'`, `pnpm exec tsc --noEmit`, `pnpm test:jest --runInBand`,
-      `pnpm lint`, `pnpm build`.
+      -p 'test_catalog*.py'` (works here), `pnpm exec tsc --noEmit`, `pnpm
+      test:jest --runInBand`, `pnpm lint`, `pnpm build` (none of these work in
+      this sandbox — see TS/Jest gap above; try again if a future session has
+      `NPM_TOKEN`, otherwise rely on careful manual review).
 - [ ] Final review pass before calling it done.
 
 ## Why this isn't just data entry (read before touching the oracle code)
