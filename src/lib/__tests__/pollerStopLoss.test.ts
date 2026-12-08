@@ -24,7 +24,6 @@ import {
   PublicClient,
   zeroAddress,
 } from "viem";
-import { sepolia } from "viem/chains";
 
 import { defaultAdvancedSettings } from "#/hooks/useAdvancedSettings";
 import { configuredTokenRoute } from "#/lib/oracleRouter";
@@ -54,16 +53,16 @@ import { DraftOrder, OrderStatus } from "#/lib/types";
 const account = "0x1111111111111111111111111111111111111111";
 const domainSeparator = `0x${"ef".repeat(32)}` as const;
 const tokenSell = {
-  address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+  address: "0x4200000000000000000000000000000000000006",
   decimals: 18,
   symbol: "WETH",
 } as const;
 const tokenBuy = {
-  address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  address: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
   decimals: 6,
   symbol: "USDC",
 } as const;
-const route = configuredTokenRoute({ chainId: 1, tokenSell, tokenBuy });
+const route = configuredTokenRoute({ chainId: 8453, tokenSell, tokenBuy });
 const draft: DraftOrder = {
   id: "reviewed-order",
   tokenSell,
@@ -93,17 +92,17 @@ beforeEach(() => {
     );
 });
 afterEach(() => {
-  invalidatePlacementReads({ account, chainId: 1 });
+  invalidatePlacementReads({ account, chainId: 8453 });
   jest.restoreAllMocks();
 });
 
 test("checks the sell amount in atoms with the preparation client", async () => {
   const client = checkingClient();
-  await preparePlacement({ draft, account, chainId: 1, client });
+  await preparePlacement({ draft, account, chainId: 8453, client });
 
   expect(assertOrderSizeLimit).toHaveBeenCalledTimes(1);
   expect(assertOrderSizeLimit).toHaveBeenCalledWith({
-    chainId: 1,
+    chainId: 8453,
     tokenSell,
     sellAmount: BigInt("1000000000000000000"),
     client,
@@ -120,7 +119,7 @@ test.each([
     jest.mocked(assertOrderSizeLimit).mockRejectedValueOnce(new Error(message));
 
     await expect(
-      preparePlacement({ draft, account, chainId: 1, client }),
+      preparePlacement({ draft, account, chainId: 8453, client }),
     ).rejects.toThrow(message);
     expect(client.readContract).not.toHaveBeenCalled();
     expect(global.fetch).not.toHaveBeenCalled();
@@ -132,7 +131,7 @@ test("rechecks the encoded sell amount instead of the draft amount", async () =>
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   prepared.draft.amountSell = "99";
@@ -142,14 +141,14 @@ test("rechecks the encoded sell amount instead of the draft amount", async () =>
 
   expect(assertOrderSizeLimit).toHaveBeenCalledTimes(1);
   expect(assertOrderSizeLimit).toHaveBeenCalledWith({
-    chainId: 1,
+    chainId: 8453,
     tokenSell,
     sellAmount: BigInt("1000000000000000000"),
     client,
   });
   await assertPlacementOrderSize(prepared);
   expect(assertOrderSizeLimit).toHaveBeenLastCalledWith(
-    expect.objectContaining({ client: publicClientsFromIds[1] }),
+    expect.objectContaining({ client: publicClientsFromIds[8453] }),
   );
 });
 
@@ -160,7 +159,7 @@ test.each([buildPlacementApproval, buildPlacementSetup])(
     const prepared = await preparePlacement({
       draft,
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     emptyFundingApi();
@@ -176,7 +175,7 @@ test.each([buildPlacementApproval, buildPlacementSetup])(
       ORDER_SIZE_LIMIT_EXCEEDED_ERROR,
     );
     expect(assertOrderSizeLimit).toHaveBeenCalledWith({
-      chainId: 1,
+      chainId: 8453,
       tokenSell,
       sellAmount: BigInt("1000000000000000000"),
       client,
@@ -191,7 +190,7 @@ test("does not apply the new-order size limit to historical approval repair", as
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -211,7 +210,7 @@ test("does not apply the new-order size limit to historical approval repair", as
 });
 
 test("reuses prefetched balances, allowances, contracts and oracles in order review", async () => {
-  const source = publicClientsFromIds[1];
+  const source = publicClientsFromIds[8453];
   const client = checkingClient();
   jest
     .spyOn(source, "getBlockNumber")
@@ -232,14 +231,14 @@ test("reuses prefetched balances, allowances, contracts and oracles in order rev
         ? new Response(JSON.stringify(String(url).split("/").pop()))
         : fetchOrders(url, init),
     );
-  await prefetchPlacementChecks({ account, chainId: 1, tokenSell });
+  await prefetchPlacementChecks({ account, chainId: 8453, tokenSell });
   const callsBeforeReview = read.mock.calls.length;
   const requestsBeforeReview = jest.mocked(global.fetch).mock.calls.length;
   await expect(
     fetchFormattedBalanceOf({
       token: draft.tokenSell,
       address: account,
-      chainId: 1,
+      chainId: 8453,
     }),
   ).resolves.toBe("5");
   expect(
@@ -258,7 +257,7 @@ test("reuses prefetched balances, allowances, contracts and oracles in order rev
       ...new Set(Object.values(route).map((address) => address.toLowerCase())),
     ].sort(),
   );
-  const prepared = await preparePlacement({ draft, account, chainId: 1 });
+  const prepared = await preparePlacement({ draft, account, chainId: 8453 });
   await expect(refreshPlacementChecks(prepared)).resolves.toMatchObject({
     status: "known",
   });
@@ -270,7 +269,7 @@ test("reuses prefetched balances, allowances, contracts and oracles in order rev
 });
 
 test("warms shared placement context without reading the token catalog", async () => {
-  const source = publicClientsFromIds[1];
+  const source = publicClientsFromIds[8453];
   const client = checkingClient();
   jest
     .spyOn(source, "getBlockNumber")
@@ -284,7 +283,7 @@ test("warms shared placement context without reading the token catalog", async (
     .mockImplementation(client.readContract);
   emptyFundingApi();
 
-  await prefetchPlacementChecks({ account, chainId: 1 });
+  await prefetchPlacementChecks({ account, chainId: 8453 });
 
   expect(read.mock.calls.map(([args]) => args.functionName)).toEqual(
     expect.arrayContaining([
@@ -316,7 +315,7 @@ test("uploads a funding pre-hook for the reviewed order's schedule", async () =>
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const document = JSON.parse(prepared.fullAppData);
@@ -358,8 +357,8 @@ test("prepares the order for the factory pinned by the Poller", async () => {
   } as unknown as PublicClient;
 
   await expect(
-    preparePlacement({ draft, account, chainId: 1, client }),
-  ).resolves.toMatchObject({ account, chainId: 1, factory, owner });
+    preparePlacement({ draft, account, chainId: 8453, client }),
+  ).resolves.toMatchObject({ account, chainId: 8453, factory, owner });
 });
 
 test("keeps reviewed inputs unchanged when the form is edited", async () => {
@@ -376,7 +375,7 @@ test("keeps reviewed inputs unchanged when the form is edited", async () => {
   const prepared = await preparePlacement({
     draft: edited,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   edited.amountSell = "3";
@@ -406,7 +405,7 @@ test("encodes the reviewed receiver, amounts and advanced settings with the uplo
       partiallyFillable: false,
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
 
@@ -418,8 +417,8 @@ test("encodes the reviewed receiver, amounts and advanced settings with the uplo
       prepared.staticInput,
     ),
   ).toEqual([
-    "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-    "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    getAddress(tokenSell.address),
+    getAddress(tokenBuy.address),
     BigInt("1000000000000000000"),
     BigInt("1980000000"),
     prepared.appDataHash,
@@ -446,7 +445,7 @@ test("encodes the direct limit without using the stale slippage percent", async 
       slippagePercent: "1",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client: checkingClient(),
   });
   const encoded = decodeAbiParameters(
@@ -474,7 +473,7 @@ test("rejects saved buy amounts derived from stale slippage in price authority",
         slippagePercent: "1",
       },
       account,
-      chainId: 1,
+      chainId: 8453,
       client: checkingClient(),
     }),
   ).rejects.toThrow("Draft amounts do not match");
@@ -485,7 +484,7 @@ test("encodes a new default draft's oracle limit as 86400 seconds", async () => 
   const prepared = await preparePlacement({
     draft: { ...draft, ...defaultAdvancedSettings, receiver: account },
     account,
-    chainId: 1,
+    chainId: 8453,
     client: checkingClient(),
   });
   const staticInput = decodeAbiParameters(
@@ -511,7 +510,7 @@ test("keeps schedule, conditional-order and CoW digest identities distinct", asy
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
 
@@ -519,9 +518,9 @@ test("keeps schedule, conditional-order and CoW digest identities distinct", asy
     scheduleId:
       "0xc7a10bd0f099ab322b1e38c1992d923b5d65a054d6bd03ea8cecbe3ab5d15b67",
     paramsHash:
-      "0xea842f1158cf50496c02d99d819541575956f3d4f07519039e485332ee52e232",
+      "0x2a59c56aeba170eec20518e8c6e5c8de759ca1358918b74d59f7d87aa7d534f3",
     orderDigest:
-      "0x47fc44ed01381954809169093c4f3c51b6f60f432cb233b262f1174b4ea20419",
+      "0x8f0437c4e0abbfe455b2a1fd3d90e38459a5912c66253fb31a4a3f3eaa6d5dcc",
   });
 });
 
@@ -542,7 +541,7 @@ test("does not prepare placement when app-data upload fails", async () => {
   } as unknown as PublicClient;
 
   await expect(
-    preparePlacement({ draft, account, chainId: 1, client }),
+    preparePlacement({ draft, account, chainId: 8453, client }),
   ).rejects.toThrow("App-data upload failed (503)");
 });
 
@@ -561,7 +560,7 @@ test("rejects an app-data upload that returns a different hash", async () => {
   } as unknown as PublicClient;
 
   await expect(
-    preparePlacement({ draft, account, chainId: 1, client }),
+    preparePlacement({ draft, account, chainId: 8453, client }),
   ).rejects.toThrow("App-data upload returned an unexpected hash");
 });
 
@@ -578,7 +577,7 @@ test("reports unknown funding obligations when the order API is unavailable", as
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   jest
@@ -639,13 +638,13 @@ test("approves the new amount plus live unfunded obligations without reserving t
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   jest.mocked(global.fetch).mockImplementation(async (_url, init) => {
@@ -662,7 +661,7 @@ test("approves the new amount plus live unfunded obligations without reserving t
                 ? []
                 : [
                     {
-                      chainId: 1,
+                      chainId: 8453,
                       owner: existing.owner,
                       resolvedOwner: account,
                       handler: "0x412c36e5011cd2517016d243a2dfb37f73a242e7",
@@ -738,13 +737,13 @@ test("includes a confirmed unindexed order once in future funding obligations", 
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   jest.mocked(global.fetch).mockImplementation(async (_url, init) => {
@@ -811,7 +810,7 @@ test("blocks wallet actions when a required price is older than the reviewed max
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   jest.mocked(global.fetch).mockImplementation(async (_url, init) => {
@@ -857,7 +856,7 @@ test.each([
     const prepared = await preparePlacement({
       draft: { ...draft, maxHoursSinceOracleUpdates },
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     emptyFundingApi();
@@ -923,7 +922,7 @@ test.each([
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -934,55 +933,12 @@ test.each([
   });
 });
 
-test("accepts static Sepolia feeds during placement review without changing the encoded age", async () => {
-  const { sellTokens, buyToken } = getSupportedTokens(sepolia.id);
-  const pair = {
-    chainId: sepolia.id,
-    tokenSell: sellTokens[0].token,
-    tokenBuy: buyToken.token,
-  };
-  const client = {
-    ...checkingClient({
-      latestRoundData: [
-        BigInt(0),
-        BigInt("1000000000000000"),
-        BigInt(0),
-        BigInt(1721741040),
-        BigInt(0),
-      ],
-    }),
-    chain: sepolia,
-  };
-  const prepared = await preparePlacement({
-    draft: { ...draft, ...pair, ...configuredTokenRoute(pair) },
-    account,
-    chainId: sepolia.id,
-    client,
-  });
-  emptyFundingApi();
-
-  try {
-    await expect(
-      refreshPlacementChecks(prepared, { client }),
-    ).resolves.toMatchObject({ status: "known" });
-    const encoded = decodeAbiParameters(
-      parseAbiParameters(
-        "address,address,uint256,uint256,bytes32,address,bool,bool,uint32,address,address,int256,uint32",
-      ),
-      prepared.staticInput,
-    );
-    expect(encoded[12]).toBe(3600);
-  } finally {
-    invalidatePlacementReads({ account, chainId: sepolia.id });
-  }
-});
-
 test("keeps an oracle RPC failure distinct from a stale price", async () => {
   const client = checkingClient();
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1015,7 +971,7 @@ test("blocks an individual order above the wallet balance", async () => {
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1036,7 +992,7 @@ test.each([
     const prepared = await preparePlacement({
       draft: { ...draft, validTo: Number(validTo) },
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     emptyFundingApi();
@@ -1053,7 +1009,7 @@ test("blocks placement when the configured Poller has no deployed code", async (
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1071,7 +1027,7 @@ test("blocks a Poller pinned to another ComposableCow", async () => {
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1089,7 +1045,7 @@ test("blocks an existing CowShed that does not trust the pinned factory", async 
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1108,102 +1064,11 @@ test("rejects an unsupported token or price-feed route before uploading", async 
         tokenSellOracle: "0x5555555555555555555555555555555555555555",
       },
       account,
-      chainId: 1,
+      chainId: 8453,
       client: checkingClient(),
     }),
   ).rejects.toThrow("Unsupported token or price-feed route");
   expect(global.fetch).not.toHaveBeenCalled();
-});
-
-test("rejects saved Gnosis USDC.e placement without changing its identity or blocking historical repair", async () => {
-  const { sellTokens, buyToken } = getSupportedTokens(100);
-  const tokenSell = sellTokens.find(
-    ({ token }) => token.symbol === "WETH",
-  )!.token;
-  const client = checkingClient({
-    allowance: BigInt(0),
-    schedules: [
-      zeroAddress,
-      BigInt(0),
-      zeroAddress,
-      zeroAddress,
-      draft.salt,
-      "0x",
-    ],
-  });
-  const prepared = await preparePlacement({
-    draft: {
-      ...draft,
-      tokenSell,
-      tokenBuy: buyToken.token,
-      ...configuredTokenRoute({
-        chainId: 100,
-        tokenSell,
-        tokenBuy: buyToken.token,
-      }),
-    },
-    account,
-    chainId: 100,
-    client,
-  });
-  emptyFundingApi();
-  const checks = await refreshPlacementChecks(prepared, { client });
-  expect(checks.status).toBe("known");
-  if (checks.status === "unknown") throw new Error(checks.error);
-  await expect(
-    buildPlacementApproval(prepared, { checks }),
-  ).resolves.toMatchObject({
-    kind: "approval",
-  });
-  await expect(
-    buildPlacementSetup(prepared, {
-      client,
-      checks: { ...checks, approvalRequired: false },
-    }),
-  ).resolves.toMatchObject({ to: prepared.factory });
-
-  const legacy = {
-    ...prepared,
-    draft: {
-      ...prepared.draft,
-      tokenBuy: {
-        address: "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0" as const,
-        symbol: "USDC.e",
-        decimals: 6,
-      },
-      tokenBuyOracle: "0x26C31ac71010aF62E6B486D1132E266D6298857D" as const,
-    },
-  };
-  legacy.staticInput = encodeStopLossStaticInput(
-    legacy.draft,
-    legacy.appDataHash,
-  );
-  const saved = structuredClone(legacy);
-  jest.mocked(client.readContract).mockClear();
-  jest.mocked(global.fetch).mockClear();
-
-  await expect(refreshPlacementChecks(legacy, { client })).resolves.toEqual({
-    status: "unknown",
-    error: "Unsupported buy token",
-  });
-  await expect(buildPlacementApproval(legacy, { checks })).rejects.toThrow(
-    "Unsupported buy token",
-  );
-  await expect(
-    buildPlacementSetup(legacy, {
-      client,
-      checks: { ...checks, approvalRequired: false },
-    }),
-  ).rejects.toThrow("Unsupported buy token");
-  expect(client.readContract).not.toHaveBeenCalled();
-  expect(global.fetch).not.toHaveBeenCalled();
-  expect(legacy).toEqual(saved);
-  await expect(
-    buildApprovalRepair({ ...legacy, kind: "repair" }, { checks }),
-  ).resolves.toEqual([
-    expect.objectContaining({ stage: "wallet" }),
-    expect.objectContaining({ stage: "settlement" }),
-  ]);
 });
 
 test.each([
@@ -1224,7 +1089,7 @@ test.each([
     const prepared = await preparePlacement({
       draft,
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     emptyFundingApi();
@@ -1292,13 +1157,13 @@ test("excludes funded orders even before the API reports a fill", async () => {
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1343,13 +1208,13 @@ test("excludes a registered order whose conditional authorization was removed", 
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1395,13 +1260,13 @@ test("excludes an order whose Poller schedule was revoked or never registered", 
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   fundingApi([fundingParent(existing)]);
@@ -1418,13 +1283,13 @@ test("includes an existing order at its exact expiry timestamp", async () => {
   const existing = await preparePlacement({
     draft: { ...draft, salt: `0x${"cd".repeat(32)}`, validTo: 1800000000 },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1459,14 +1324,14 @@ test("uses each existing order's older CowShed owner for its funding schedule", 
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client: checkingClient({ proxyOf: oldOwner }),
   });
   const client = checkingClient();
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1528,7 +1393,7 @@ test("includes the full maximum sell obligation of an existing exact-buy order",
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1546,7 +1411,7 @@ test("includes the full maximum sell obligation of an existing exact-buy order",
     if (args.functionName === "funded") {
       expect(args.args).toEqual([
         "0x1d091ca0f927bd07154abca08bdf34433fb7b7502e76936676e6ba41c72ca920",
-        "0xdc7004f3a8f387eff6f1510ee5d2b6a7c232e7610026eeb35226accf01e9f029",
+        "0xa722dab46f09fa957ef4b92c3d28b00410ab85342f9dcd6f1af76090cc7a98b8",
       ]);
       return false;
     }
@@ -1554,13 +1419,13 @@ test("includes the full maximum sell obligation of an existing exact-buy order",
   }) as PublicClient["readContract"];
   fundingApi([
     {
-      chainId: 1,
+      chainId: 8453,
       owner,
       resolvedOwner: account,
       handler: "0x412c36e5011cd2517016d243a2dfb37f73a242e7",
       orderType: "StopLoss",
       salt,
-      hash: "0x2b26b81dbe61b632268031e5f7c71d95597e8973e45e09777536a1f263d39d30",
+      hash: "0x987c8dc533e6be11b258c01604cefe6627a553aa09babc9790e6550cf9a00e32",
       staticInput,
     },
   ]);
@@ -1579,13 +1444,13 @@ test("keeps funding unknown when an indexed parent lacks its static input", asyn
   const existing = await preparePlacement({
     draft: { ...draft, salt: `0x${"cd".repeat(32)}` },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   fundingApi([{ ...fundingParent(existing), staticInput: null }]);
@@ -1601,7 +1466,7 @@ test("keeps funding unknown when the API returns partial data with GraphQL error
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   jest.mocked(global.fetch).mockImplementation(async (_url, init) => {
@@ -1633,13 +1498,13 @@ test("keeps funding unknown when an existing schedule cannot be read on-chain", 
   const existing = await preparePlacement({
     draft: { ...draft, salt: `0x${"cd".repeat(32)}` },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -1661,13 +1526,13 @@ test("keeps funding unknown when a parent hash does not match its static paramet
   const existing = await preparePlacement({
     draft: { ...draft, salt: `0x${"cd".repeat(32)}` },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   fundingApi([{ ...fundingParent(existing), hash: `0x${"00".repeat(32)}` }]);
@@ -1724,7 +1589,7 @@ test("builds one atomic factory transaction for a new shed with dispatch and cur
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   client.getBytecode = jest.fn(async ({ address }) =>
@@ -1739,7 +1604,7 @@ test("builds one atomic factory transaction for a new shed with dispatch and cur
   expect(transaction).toMatchObject({
     to: prepared.factory,
     account,
-    chainId: 1,
+    chainId: 8453,
     value: BigInt(0),
   });
   const setup = decodeFunctionData({
@@ -1823,7 +1688,7 @@ test("does not recreate an authorized order when browser recovery is absent", as
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1850,7 +1715,7 @@ test("does not build setup before wallet-to-Poller approval is sufficient", asyn
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1877,7 +1742,7 @@ test("builds transactions from the reviewed snapshot without another API check",
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -1918,7 +1783,7 @@ test.each([
     const prepared = await preparePlacement({
       draft,
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     const read = client.readContract;
@@ -1969,13 +1834,13 @@ test("covers shared unfunded settlement obligations rather than only the new ord
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2053,13 +1918,13 @@ test("keeps finite settlement permission that covers a funded partial order plus
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2114,7 +1979,7 @@ test.each(["3960000000", null])(
     const owner = "0x4444444444444444444444444444444444444444";
     const salt = `0x${"cd".repeat(32)}` as const;
     const hash =
-      "0x2b26b81dbe61b632268031e5f7c71d95597e8973e45e09777536a1f263d39d30";
+      "0x987c8dc533e6be11b258c01604cefe6627a553aa09babc9790e6550cf9a00e32";
     const staticInput = encodeAbiParameters(
       parseAbiParameters(
         "address,address,uint256,uint256,bytes32,address,bool,bool,uint32,address,address,int256,uint32",
@@ -2150,7 +2015,7 @@ test.each(["3960000000", null])(
     const prepared = await preparePlacement({
       draft,
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     const read = client.readContract;
@@ -2162,7 +2027,7 @@ test.each(["3960000000", null])(
     fundingApi([
       {
         eventId: "legacy-buy",
-        chainId: 1,
+        chainId: 8453,
         owner,
         resolvedOwner: account,
         handler: "0x412c36e5011cd2517016d243a2dfb37f73a242e7",
@@ -2190,7 +2055,7 @@ test.each(["3960000000", null])(
           items: [
             {
               orderUid:
-                "0xdc7004f3a8f387eff6f1510ee5d2b6a7c232e7610026eeb35226accf01e9f02944444444444444444444444444444444444444446b49e010",
+                "0xa722dab46f09fa957ef4b92c3d28b00410ab85342f9dcd6f1af76090cc7a98b844444444444444444444444444444444444444446b49e010",
               status: "fulfilled",
               validTo: 1800003600,
               executedSellAmount: "1500000000000000000",
@@ -2253,13 +2118,13 @@ test("still covers funded settlement after its wallet funding schedule is revoke
       amountBuy: "3960",
     },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   executionApi(existing, "500000000000000000");
@@ -2340,7 +2205,7 @@ test("repairs the selected existing wallet obligation once without creating an o
   const existing = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2364,7 +2229,7 @@ test("repairs the selected existing wallet obligation once without creating an o
   }) as PublicClient["readContract"];
   fundingApi([fundingParent(existing), fundingParent(existing)]);
   const review = await refreshApprovalRepair(
-    { account, chainId: 1, owner: existing.owner, hash: existing.paramsHash },
+    { account, chainId: 8453, owner: existing.owner, hash: existing.paramsHash },
     { client, localOrders: [existing] },
   );
   expect(review.checks).toMatchObject({
@@ -2401,7 +2266,7 @@ test("repairs only deficient settlement for a funded order without new registrat
   const existing = await preparePlacement({
     draft: { ...draft, amountSell: "2", amountBuy: "3960" },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2419,7 +2284,7 @@ test("repairs only deficient settlement for a funded order without new registrat
   ) as PublicClient["readContract"];
   executionApi(existing, "500000000000000000");
   const review = await refreshApprovalRepair(
-    { account, chainId: 1, owner: existing.owner, hash: existing.paramsHash },
+    { account, chainId: 8453, owner: existing.owner, hash: existing.paramsHash },
     { client },
   );
   expect(review.checks).toMatchObject({
@@ -2471,7 +2336,7 @@ test("builds creation settlement permission from the reviewed snapshot without a
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -2495,7 +2360,7 @@ test("does not confirm creation when settlement covers only its new amount", asy
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2535,12 +2400,12 @@ test("blocks repair when the displayed selected order is no longer authorized", 
   const existing = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   fundingApi([fundingParent(existing)]);
   const review = await refreshApprovalRepair(
-    { account, chainId: 1, owner: existing.owner, hash: existing.paramsHash },
+    { account, chainId: 8453, owner: existing.owner, hash: existing.paramsHash },
     { client },
   );
   expect(review.checks).toMatchObject({
@@ -2563,13 +2428,13 @@ test.each([
     const existing = await preparePlacement({
       draft: { ...draft, amountSell: "2", amountBuy: "3960" },
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     const prepared = await preparePlacement({
       draft: { ...draft, salt: `0x${"cd".repeat(32)}` },
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     const read = client.readContract;
@@ -2630,7 +2495,7 @@ test("blocks repair instead of treating missing funded execution as zero", async
   const existing = await preparePlacement({
     draft: { ...draft, amountSell: "2", amountBuy: "3960" },
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2648,7 +2513,7 @@ test("blocks repair instead of treating missing funded execution as zero", async
   ) as PublicClient["readContract"];
   executionApi(existing, null);
   const review = await refreshApprovalRepair(
-    { account, chainId: 1, owner: existing.owner, hash: existing.paramsHash },
+    { account, chainId: 8453, owner: existing.owner, hash: existing.paramsHash },
     { client },
   );
   expect(review.checks).toMatchObject({
@@ -2666,7 +2531,7 @@ test("excludes other strategies before requiring StopLoss funding input", async 
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   fundingApi([
@@ -2698,7 +2563,7 @@ test("directly grants unlimited settlement permission for a shortfall", async ()
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2742,7 +2607,7 @@ test("builds a limited wallet approval only for the reviewed funding total", asy
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -2754,7 +2619,7 @@ test("builds a limited wallet approval only for the reviewed funding total", asy
   expect(approval.transaction).toMatchObject({
     to: draft.tokenSell.address,
     account,
-    chainId: 1,
+    chainId: 8453,
     value: BigInt(0),
   });
   expect(
@@ -2775,7 +2640,7 @@ test("uses max uint256 when unlimited wallet approval is selected", async () => 
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -2804,7 +2669,7 @@ test("does not lower or resubmit a sufficient wallet allowance", async () => {
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -2821,7 +2686,7 @@ test("directly approves the required total from a nonzero insufficient wallet al
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   emptyFundingApi();
@@ -2855,7 +2720,7 @@ test.each([
     const prepared = await preparePlacement({
       draft,
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
 
@@ -2888,7 +2753,7 @@ test("blocks a required price whose feed scale cannot be read", async () => {
   const prepared = await preparePlacement({
     draft,
     account,
-    chainId: 1,
+    chainId: 8453,
     client,
   });
   const read = client.readContract;
@@ -2910,7 +2775,7 @@ test("rejects changed draft amounts before uploading app data", async () => {
     preparePlacement({
       draft: { ...draft, amountBuy: "1" },
       account,
-      chainId: 1,
+      chainId: 8453,
       client: checkingClient(),
     }),
   ).rejects.toThrow("Draft amounts do not match its trigger and slippage");
@@ -2973,7 +2838,7 @@ test("rejects exact-buy placement in the single-sell flow", async () => {
     preparePlacement({
       draft: { ...draft, isSellOrder: false } as unknown as DraftOrder,
       account,
-      chainId: 1,
+      chainId: 8453,
     }),
   ).rejects.toThrow("Only exact-sell placement is supported");
 });
@@ -2985,7 +2850,7 @@ test.each([buildPlacementApproval, buildPlacementSetup])(
     const prepared = await preparePlacement({
       draft,
       account,
-      chainId: 1,
+      chainId: 8453,
       client,
     });
     const parameters = parseAbiParameters(
@@ -3022,7 +2887,7 @@ test("rejects a zero receiver instead of sending proceeds to the CowShed", async
     preparePlacement({
       draft: { ...draft, receiver: zeroAddress },
       account,
-      chainId: 1,
+      chainId: 8453,
     }),
   ).rejects.toThrow("Receiver cannot be the zero address");
 });

@@ -43,35 +43,22 @@ function testApprovedPair(
 
 export const TEST_SUPPORTED_TOKENS: Partial<Record<ChainId, SupportedTokens>> =
   {
-    1: {
+    8453: {
       sellTokens: [
-        testApprovedToken(1, "WETH", {
+        testApprovedToken(8453, "WETH", {
           USD: "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419",
         }),
-        testApprovedToken(1, "cbBTC", {
+        testApprovedToken(8453, "cbBTC", {
           USD: "0x2665701293fcbeb223d11a08d826563edcce423a",
         }),
-        testApprovedToken(1, "AAVE", {
+        testApprovedToken(8453, "AAVE", {
           ETH: "0x6df09e975c830ecae5bd4ed9d90f3a95a4f88012",
           USD: "0x547a514d5e3769680ce22b2361c10ea13619e8a9",
         }),
-        testApprovedToken(1, "AMPL", {
-          ETH: "0x492575fdd11a0fcf2c6c719867890a7648d526eb",
-        }),
       ],
-      buyToken: testApprovedToken(1, "USDC", {
+      buyToken: testApprovedToken(8453, "USDC", {
         ETH: "0x986b5e1e1755e3c2440e960477f25201b0a8bbd4",
         USD: "0x8fffffd4afb6115b954bd326cbe7b4ba576818f6",
       }),
     },
-    100: testApprovedPair(
-      100,
-      "0xa767f745331d267c7751297d982b050c93985627",
-      "0x68811d7df835b1c33e6eeae8e7c141ef48d48cc7",
-    ),
-    42161: testApprovedPair(
-      42161,
-      "0x639fe6ab55c921f74e7fac1ee960c0b6293ba612",
-      "0x50834f3163758fcc1df9973b6e91f0f0f0434ad3",
-    ),
   };

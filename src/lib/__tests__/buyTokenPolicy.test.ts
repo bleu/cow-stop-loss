@@ -28,7 +28,7 @@ function validOrder(chainId: ChainId) {
 afterEach(() => jest.restoreAllMocks());
 
 describe("fixed USD buy token policy", () => {
-  it.each(supportedChainIds.filter((chainId) => chainId !== 11155111))(
+  it.each(supportedChainIds)(
     "rejects creation with a fixture unavailable reason on chain %s",
     (chainId) => {
       const unavailableReason =

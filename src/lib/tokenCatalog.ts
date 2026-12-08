@@ -177,7 +177,11 @@ export function catalogUnavailableReason(chainId: ChainId): string | undefined {
   const chain = record(record(record(data).chains)[String(chainId)]);
   if (!isSupportedChainId(chainId))
     return "Stop-loss orders are unavailable on this network.";
-  const expectedStatus = chainId === ROBINHOOD_CHAIN_ID ? "pilot-only" : "approved";
+  // chainId is always 8453 here (see ChainId above); the "pilot-only" status
+  // was Robinhood-specific and is unreachable now that Robinhood isn't a
+  // configured chain. Kept as a plain "approved" check rather than a dead
+  // chainId comparison, which TypeScript correctly flags as having no overlap.
+  const expectedStatus = "approved";
   if (
     chain.status === expectedStatus &&
     ["executionEvidence", "arithmeticBoundsEvidence", "reviewDate"].every(
