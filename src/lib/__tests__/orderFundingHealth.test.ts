@@ -35,11 +35,11 @@ const buyToken: Address = "0x5555555555555555555555555555555555555555";
 const salt = `0x${"ab".repeat(32)}` as Hex;
 const appData = `0x${"cd".repeat(32)}` as Hex;
 const blockNumber = BigInt(12345);
-const poller = POLLER_ADDRESS_BY_CHAIN_ID[1];
+const poller = POLLER_ADDRESS_BY_CHAIN_ID[8453];
 const domain = {
   name: "ComposableCoW",
   version: "1",
-  chainId: BigInt(1),
+  chainId: BigInt(8453),
   verifyingContract: COMPOSABLE_COW_ADDRESS,
 } as const;
 const domainSeparator = hashDomain({
@@ -127,7 +127,7 @@ function expectedDigest(isSellOrder = true) {
 const order: StopLossOrder = {
   id: "order",
   parentId: "parent",
-  chainId: 1,
+  chainId: 8453,
   owner,
   receiver,
   status: OrderStatus.OPEN,

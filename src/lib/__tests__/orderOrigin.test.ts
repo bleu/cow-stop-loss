@@ -16,7 +16,7 @@ const documentFor = (fields: Record<string, unknown> = {}) =>
 
 function order(
   appData?: Hex,
-  chainId: StopLossOrder["chainId"] = 1,
+  chainId: StopLossOrder["chainId"] = 8453,
 ): StopLossOrder {
   return {
     id: "order",
@@ -111,30 +111,13 @@ test("fetches CoW app data on demand and shares in-flight and completed lookups"
   expect(second).toBe(first);
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith(
-    `https://api.cow.fi/mainnet/api/v1/app_data/${hash}`,
+    `https://api.cow.fi/base/api/v1/app_data/${hash}`,
     expect.objectContaining({ signal: expect.any(AbortSignal) }),
   );
   finish(new Response(JSON.stringify({ fullAppData: document })));
   await expect(first).resolves.toBe("app");
   await expect(getOrderOrigin(order(hash))).resolves.toBe("app");
   expect(fetch).toHaveBeenCalledTimes(1);
-});
-
-test("keeps caches separate for each chain", async () => {
-  const document = uniqueDocument();
-  const hash = hashDocument(document);
-  const fetch = jest
-    .spyOn(global, "fetch")
-    .mockImplementation(
-      async () => new Response(JSON.stringify({ fullAppData: document })),
-    );
-  await expect(getOrderOrigin(order(hash, 1))).resolves.toBe("app");
-  await expect(getOrderOrigin(order(hash, 100))).resolves.toBe("app");
-  expect(fetch).toHaveBeenCalledTimes(2);
-  expect(fetch).toHaveBeenLastCalledWith(
-    `https://api.cow.fi/xdai/api/v1/app_data/${hash}`,
-    expect.any(Object),
-  );
 });
 
 test.each([undefined, "0x", "0x1234", `0x${"zz".repeat(32)}`])(
@@ -224,7 +207,7 @@ test.each([true, false])(
               conditionalOrderGenerators: page([
                 {
                   eventId: "parent",
-                  chainId: 1,
+                  chainId: 8453,
                   owner: wallet,
                   resolvedOwner: wallet,
                   handler: "0x412c36e5011cd2517016d243a2dfb37f73a242e7",
@@ -253,7 +236,7 @@ test.each([true, false])(
             };
         return new Response(JSON.stringify({ data }));
       });
-    const result = await loadStopLossOrders({ account: wallet, chainIds: [1] });
+    const result = await loadStopLossOrders({ account: wallet, chainIds: [8453] });
     expect(result.chains[0].status).toBe("success");
     expect(result.chains[0].orders[0].appData).toBe(valid ? hash : undefined);
     expect(fetch).toHaveBeenCalledTimes(2);
