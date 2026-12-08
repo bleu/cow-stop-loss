@@ -26,7 +26,7 @@ it("shows the landing page and links to the trading app without a wallet", () =>
   expect(
     screen.getByRole("heading", {
       level: 1,
-      name: /a safety net for your tokens/i,
+      name: /a safety net for your stock tokens/i,
     }),
   ).toBeVisible();
   const links = screen.getAllByRole("link", { name: "Open app" });
@@ -117,7 +117,7 @@ it("keeps one decorative cow beside the hero copy", () => {
   render(<LandingPageRoute />);
 
   const hero = screen.getByRole("region", {
-    name: /a safety net for your tokens/i,
+    name: /a safety net for your stock tokens/i,
   });
   const scene = hero.querySelector(".landing-scene");
   expect(scene).toHaveAttribute("aria-hidden", "true");

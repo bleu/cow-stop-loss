@@ -17,7 +17,7 @@ const steps = [
     scene: "plan",
     title: "Set your plan",
     description:
-      "Connect your wallet, choose a supported token and amount, and set your stop-loss trigger. Check the minimum buy amount and expiry.",
+      "Connect your wallet, choose a supported token - including tokenized Stock Tokens on Base - and an amount, then set your stop-loss trigger. Check the minimum buy amount and expiry.",
   },
   {
     scene: "review",
@@ -130,17 +130,20 @@ export function LandingPage() {
       <div className="landing-content">
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-hero-copy">
-            <p className="rescue-eyebrow">CoW Air Rescue / Stop-loss orders</p>
+            <p className="rescue-eyebrow">
+              CoW Air Rescue / Stocks Maxxing on Base
+            </p>
             <h1 id="landing-title">
               A safety net
               <br />
-              <span>for your tokens.</span>
+              <span>for your Stock Tokens.</span>
             </h1>
             <p className="landing-intro">
               Set your exit plan on your terms: define stop-loss conditions
-              ahead of time, so you don&apos;t have to watch every market move.
-              Orders execute through CoW Protocol when your conditions and
-              execution requirements are met.
+              ahead of time for Coinbase&apos;s tokenized stocks on Base, so you
+              don&apos;t have to watch every market move. Orders execute
+              through CoW Protocol when your conditions and execution
+              requirements are met.
             </p>
             <div className="landing-actions">
               <OpenAppLink />
