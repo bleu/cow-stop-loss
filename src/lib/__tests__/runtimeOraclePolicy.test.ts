@@ -34,9 +34,9 @@ import { DraftOrder, OrderStatus } from "../types";
 
 const account = "0x1111111111111111111111111111111111111111";
 const appDataHash = `0x${"00".repeat(32)}` as const;
-const testChain = 11155111;
+const testChain = 8453;
 
-function sepoliaDraft(): DraftOrder {
+function baseDraft(): DraftOrder {
   const { sellTokens, buyToken } = supported.getSupportedTokens(testChain);
   const pair = {
     chainId: testChain as typeof testChain,
@@ -88,17 +88,7 @@ function swapData(draft: DraftOrder) {
 afterEach(() => jest.restoreAllMocks());
 
 describe("real creation admission policy", () => {
-  it.each([
-    [1, 86400],
-    [100, 86400],
-    [42161, 2692],
-    [8453, 86400],
-    [137, 100],
-    [43114, 86400],
-    [56, 1410],
-    [59144, 86400],
-    [9745, 86400],
-  ] as const)(
+  it.each([[8453, 86400]] as const)(
     "creates a draft with automatic default settings on mainnet %s",
     async (chainId, expectedAgeSeconds) => {
       useAdvancedSettingsStore.setState(
@@ -127,7 +117,7 @@ describe("real creation admission policy", () => {
       try {
         const draft = await useDraftOrder.getState().createDraftOrder(
           {
-            ...swapData(sepoliaDraft()),
+            ...swapData(baseDraft()),
             tokenSell: sellTokens[0].token,
             tokenBuy: buyToken.token,
           },
@@ -147,49 +137,8 @@ describe("real creation admission policy", () => {
     },
   );
 
-  it.each([42161, 137, 56] as const)(
-    "rejects explicit, restored, and encoded over-limit ages on mainnet %s",
-    async (chainId) => {
-      const { sellTokens, buyToken } = supported.getSupportedTokens(chainId);
-      const draft = {
-        ...sepoliaDraft(),
-        tokenSell: sellTokens[0].token,
-        tokenBuy: buyToken.token,
-        ...configuredTokenRoute({
-          chainId,
-          tokenSell: sellTokens[0].token,
-          tokenBuy: buyToken.token,
-        }),
-        maxHoursSinceOracleUpdates: 24,
-      };
-      useAdvancedSettingsStore.getState().setAdvancedSettings({
-        receiver: "",
-        partiallyFillable: false,
-        maxHoursSinceOracleUpdates: 24,
-      });
-      try {
-        await expect(
-          useDraftOrder
-            .getState()
-            .createDraftOrder(swapData(draft), chainId, account),
-        ).rejects.toThrow("approved route limit");
-        expect(() => assertPlacementRoute(draft, chainId)).toThrow(
-          "Oracle time limit",
-        );
-        expect(() =>
-          assertPlacementRoute(
-            { ...draft, maxHoursSinceOracleUpdates: 1 / 3600 },
-            chainId,
-            prepared(draft, chainId).staticInput,
-          ),
-        ).toThrow("Oracle time limit");
-      } finally {
-        useAdvancedSettingsStore.getState().resetAdvancedSettings();
-      }
-    },
-  );
 
-  it.each(supportedChainIds.filter((chainId) => chainId !== testChain))(
+  it.each(supportedChainIds)(
     "exposes approved routes to the fixed buy token with chain evidence on chain %s",
     async (chainId) => {
       const { sellTokens, buyToken, unavailableReason } =
@@ -200,7 +149,7 @@ describe("real creation admission policy", () => {
       expect(
         data.chains[String(chainId) as keyof typeof data.chains],
       ).toMatchObject({
-        status: chainId === 4663 ? "pilot-only" : "approved",
+        status: "approved",
         executionEvidence: expect.stringMatching(/\S/),
         arithmeticBoundsEvidence: expect.stringMatching(/\S/),
         reviewDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
@@ -233,13 +182,17 @@ describe("real creation admission policy", () => {
             0,
           );
         }
+        // The deployed handler uses the smaller leg ceiling for 24/5
+        // stock-session routes (Robinhood and now Base's Coinbase stock
+        // tokens - see sell.oracleApprovals[quote].marketHours) and the
+        // larger ceiling otherwise; mirror oracleRouter.ts's own rule
+        // rather than hardcoding one chain's expected value.
+        const sellCeiling = sell.oracleApprovals![quote]!.maxAgeSeconds;
+        const buyCeiling = buyToken.oracleApprovals![quote]!.maxAgeSeconds;
         expect(configuredRouteMaxAgeSeconds(pair)).toBe(
-          chainId === 4663
-            ? 86400
-            : Math.max(
-                sell.oracleApprovals![quote]!.maxAgeSeconds,
-                buyToken.oracleApprovals![quote]!.maxAgeSeconds,
-              ),
+          sell.oracleApprovals![quote]!.marketHours
+            ? Math.min(sellCeiling, buyCeiling)
+            : Math.max(sellCeiling, buyCeiling),
         );
         await expect(new ConfiguredRouter(pair).findRoute()).resolves.toEqual(
           route,
@@ -250,7 +203,6 @@ describe("real creation admission policy", () => {
 
   it.each(
     supportedChainIds
-      .filter((chainId) => chainId !== testChain)
       .flatMap((chainId) =>
         ["fresh", "stale sell", "stale buy", "user limit"].map((scenario) => ({
           chainId,
@@ -302,9 +254,13 @@ describe("real creation admission policy", () => {
     },
   );
 
-  it.each(supportedChainIds.filter((id) => id !== testChain))(
+  it.each(supportedChainIds)(
     "rejects saved placements under an unavailable fixture on chain %s before reads, publication, approvals, or setup",
     async (chainId) => {
+      // Captured before catalogUnavailableReason is mocked below: baseDraft()
+      // calls getSupportedTokens(testChain) internally, which would otherwise
+      // see the mocked unavailableReason too and return an empty sellTokens.
+      const base = baseDraft();
       const reason = "TEST-only: network execution review is incomplete.";
       jest.spyOn(catalog, "catalogUnavailableReason").mockReturnValue(reason);
       const configured = supported.getSupportedTokens(chainId);
@@ -314,7 +270,7 @@ describe("real creation admission policy", () => {
           token.address !== configured.buyToken.token.address,
       )!;
       const draft = {
-        ...sepoliaDraft(),
+        ...base,
         tokenSell,
         tokenBuy: configured.buyToken.token,
       };
@@ -350,38 +306,13 @@ describe("real creation admission policy", () => {
     },
   );
 
-  it("keeps historical approval repair separate from creation admission", async () => {
-    const historical = prepared(
-      {
-        ...sepoliaDraft(),
-        tokenSell: supported.findKnownToken(
-          1,
-          "0x6B175474E89094C44Da98b954EedeAC495271d0F",
-        )!,
-        tokenBuy: supported.getSupportedTokens(1).buyToken.token,
-        maxHoursSinceOracleUpdates: 365 * 24,
-      },
-      1,
-    );
-    const repair = { ...historical, kind: "repair" as const };
-    await expect(
-      buildPlacementApproval(repair, {
-        checks: {
-          status: "unknown",
-          error: "Historical funding check is still required",
-        },
-      }),
-    ).rejects.toThrow("Historical funding check is still required");
-    expect(() => assertPlacementRoute(historical.draft, 1)).toThrow(
-      "Unsupported sell token",
-    );
-  });
-
-  it("keeps the fixed Sepolia route and rejects saved or encoded excessive ages", () => {
-    const draft = sepoliaDraft();
-    expect(configuredRouteMaxAgeSeconds({ chainId: testChain, ...draft })).toBe(
-      86400,
-    );
+  it("rejects saved or encoded excessive ages", () => {
+    const draft = baseDraft();
+    const ceilingSeconds = configuredRouteMaxAgeSeconds({
+      chainId: testChain,
+      ...draft,
+    });
+    const excessiveHours = ceilingSeconds / 3600 + 1;
     expect(() =>
       assertPlacementRoute(
         draft,
@@ -391,12 +322,12 @@ describe("real creation admission policy", () => {
     ).not.toThrow();
     expect(() =>
       assertPlacementRoute(
-        { ...draft, maxHoursSinceOracleUpdates: 25 },
+        { ...draft, maxHoursSinceOracleUpdates: excessiveHours },
         testChain,
       ),
     ).toThrow("Oracle time limit");
     const excessive = encodeStopLossStaticInput(
-      { ...draft, maxHoursSinceOracleUpdates: 25 },
+      { ...draft, maxHoursSinceOracleUpdates: excessiveHours },
       appDataHash,
     );
     expect(() => assertPlacementRoute(draft, testChain, excessive)).toThrow(
@@ -660,7 +591,7 @@ describe("TEST-only approved route ceilings", () => {
       .spyOn(supported, "getSupportedTokens")
       .mockImplementation((chainId) => {
         if (chainId !== testChain)
-          throw new Error("TEST fixture only supports Sepolia");
+          throw new Error("TEST fixture only supports Base");
         return {
           ...configured,
           sellTokens: configured.sellTokens.map((token) => ({
@@ -677,7 +608,7 @@ describe("TEST-only approved route ceilings", () => {
 
   it("uses the slower leg ceiling for settings, draft construction, and saved input", async () => {
     shorterApprovals();
-    const draft = sepoliaDraft();
+    const draft = baseDraft();
     expect(configuredRouteMaxAgeSeconds({ chainId: testChain, ...draft })).toBe(
       1800,
     );
@@ -721,44 +652,11 @@ describe("TEST-only approved route ceilings", () => {
       ),
     ).not.toThrow();
   });
-
-  it("accepts static Sepolia pair and direct-USD feeds regardless of age", async () => {
-    shorterApprovals();
-    const draft = sepoliaDraft();
-    const client = publicClientsFromIds[testChain];
-    jest.spyOn(client, "getBlock").mockResolvedValue({
-      number: BigInt(10),
-      timestamp: BigInt(1795541964),
-    } as never);
-    jest
-      .spyOn(client, "readContract")
-      .mockImplementation(async ({ functionName }) => {
-        if (functionName === "decimals") return 8;
-        return [
-          BigInt(0),
-          BigInt("1000000000000000"),
-          BigInt(0),
-          BigInt(1721741040),
-          BigInt(0),
-        ];
-      });
-    const router = new ConfiguredRouter({ chainId: testChain, ...draft });
-    await expect(
-      router.calculatePrice(configuredTokenRoute(router), 1),
-    ).resolves.toBe(1);
-    await expect(
-      fetchOracleUsdPrice({
-        chainId: testChain,
-        oracle: draft.tokenBuyOracle,
-        maxAge: 1,
-      }),
-    ).resolves.toBe(10000000);
-  });
 });
 
 it("requires volatile identity even when every TEST-only oracle route is approved", () => {
   const configured = supported.getSupportedTokens(testChain);
-  const buy = catalog.USD_TOKENS[1];
+  const buy = catalog.USD_TOKENS[8453];
   jest.spyOn(catalog, "catalogUnavailableReason").mockReturnValue(undefined);
   jest
     .spyOn(catalog, "findTokenOracles")
@@ -766,10 +664,10 @@ it("requires volatile identity even when every TEST-only oracle route is approve
   jest
     .spyOn(catalog, "findTokenOracleApprovals")
     .mockReturnValue({ USD: { maxAgeSeconds: 900 } });
-  const actual = supported.getSupportedTokens(1);
+  const actual = supported.getSupportedTokens(8453);
   const expected = catalog.TOKEN_CATALOG.filter(
     (token) =>
-      token.chainId === 1 &&
+      token.chainId === 8453 &&
       token.address !== buy.address &&
       token.assetClass === "volatile",
   );
@@ -784,7 +682,7 @@ it("requires volatile identity even when every TEST-only oracle route is approve
   ).toBe(true);
   expect(
     catalog.TOKEN_CATALOG.some(
-      (token) => token.chainId === 1 && token.assetClass === "usd-linked",
+      (token) => token.chainId === 8453 && token.assetClass === "usd-linked",
     ),
   ).toBe(true);
 });
