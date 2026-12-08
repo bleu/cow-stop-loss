@@ -3,21 +3,11 @@ import { getExplorerBaseUrl } from "../cowExplorer";
 import { ChainId, supportedChainIds } from "../publicClients";
 
 const expectedPaths = [
-  [1, "mainnet", ""],
-  [100, "xdai", "/gc"],
-  [42161, "arbitrum_one", "/arb1"],
   [8453, "base", "/base"],
-  [137, "polygon", "/pol"],
-  [43114, "avalanche", "/avax"],
-  [56, "bnb", "/bnb"],
-  [59144, "linea", "/linea"],
-  [9745, "plasma", "/plasma"],
-  [4663, "robinhood", "/robinhood"],
-  [11155111, "sepolia", "/sepolia"],
 ] as const satisfies ReadonlyArray<readonly [ChainId, string, string]>;
 
 describe("chain endpoint configuration", () => {
-  it("covers only the approved networks and Sepolia", () => {
+  it("covers only the approved networks", () => {
     expect([...supportedChainIds].sort()).toEqual(
       expectedPaths.map(([id]) => id).sort(),
     );

@@ -10,16 +10,13 @@ import { CHAIN_INFO } from "../chainInfo";
 import {
   chainNames,
   createRpcTransport,
-  plasma,
   publicClientsFromIds,
   publicClientsFromNames,
   RPC_PROVIDERS,
   walletChains,
 } from "../publicClients";
 
-const walletChainIds = [
-  1, 100, 42161, 8453, 137, 43114, 56, 59144, 9745, 11155111, 4663,
-];
+const walletChainIds = [8453];
 
 describe("standalone chain configuration", () => {
   it("keeps browser and server chains, transports, and cookie storage in sync", () => {
@@ -86,10 +83,5 @@ describe("standalone chain configuration", () => {
       expect(transport.config.timeout).toBe(10000);
       expect(transport.config.retryCount).toBe(1);
     }
-  });
-
-  it("keeps the local Plasma chain definition", () => {
-    expect(plasma.id).toBe(9745);
-    expect(plasma.rpcUrls.default.http).toEqual(["https://rpc.plasma.to"]);
   });
 });
