@@ -503,6 +503,64 @@ HTTP GET" like the others.
 8. Update README.md and docs/supported-networks.md for the Base-only product.
 9. Run full checks, fix fallout, commit incrementally with clear messages.
 
+## Status update (2026-12-08, session end) — all sandbox-fixable work done
+
+**Finished `stopLossOrders.test.ts`** (the last file from the "10 fixable"
+list above): collapsed its two multi-chain tests to Base-only, bulk-replaced
+remaining `chainId: 1` literals, fixed a literal `"1:stop-loss-1"` id string
+the chain-pattern grep missed, and swapped the module-level `parent` fixture's
+`sellToken`/`buyToken` from mainnet WETH/USDC contract addresses to their real
+Base addresses (`0x4200...0006` / `0x833589fcd6edb6e08f4c7c32d4f71b54bda02913`)
+— the mainnet addresses aren't in the Base-only catalog, so symbol/decimal
+resolution was silently failing to "Unknown token"/`null` before this fix,
+which jest's `toMatchObject` partial matching mostly papered over except for
+4 assertions. 34/34 tests pass, 0 tsc errors. Commit `ced83fb`.
+
+**Then re-swept the full test tree**, not just the two directories
+(`src/lib/__tests__`, `src/hooks/__tests__`) tracked by the earlier status
+section — also checked `src/utils/__tests__/*`, `src/lib/__tests__/
+orderOrigin.test.ts`, and 6 `src/components/__tests__/*` files that were never
+in the original "16 blocked" list (`AnalyticsProvider`, `catalogLogos`,
+`pastureAnimation`, `pixelIcon`, `reviewPanelHeight`, `termsPage`) because
+they don't import `@bleu/ui` and are therefore actually verifiable here.
+8 of those 9 files needed zero changes. One — `catalogLogos.test.tsx` — had a
+real `tsc`-only type error (three tests pass a deliberately-other chain id to
+`TokenLogo`'s `chainId?: ChainId` prop to exercise its historical/unknown-chain
+fallback path; `ChainId` is now the literal `8453`, so the bare `100`/`1`
+literals no longer type-check). Fixed with the same `as unknown as ChainId`
+cast-with-comment pattern used elsewhere this session. 7/7 tests pass, 0 tsc
+errors. Commit `da6c744`.
+
+**Full regression confirmation**: `jest src/lib/__tests__/ src/hooks/__tests__/`
+→ 28 suites / 633 tests, all passing. Plus the 9 newly-checked files above →
+all passing. A full `tsc --noEmit`, filtered for anything NOT mentioning
+`@bleu/ui` and NOT inside `src/components/__tests__/` or the small set of
+`src/components/*.tsx` production files whose prop/event types come from
+`@bleu/ui`, shows **zero remaining real errors**.
+
+**Everything verifiable in this sandbox is now done and committed.** The
+only remaining gap is exactly what was already documented: the 16
+`src/components/__tests__/*.test.tsx` files that import `@bleu/ui` directly
+(`AdvancedSettingsPanel, ApprovalRepair, CancelOrderDialog,
+ConsolidatedOrdersTable, DataTable, landingPage, LimitPriceInputCard,
+orderDetailsHealth, orderNotifications, PriceInputCard, ReviewOrderPanel,
+SlippageInputCard, standaloneOrders, StopLossCreation, SwapForm, TokenSelect`)
+plus a handful of `src/components/*.tsx` production files whose implicit-`any`
+errors under the `@bleu/ui`-removal hack are themselves artifacts of that
+removal (their real types come from `@bleu/ui`'s exports) rather than real
+bugs — both need a real `NPM_TOKEN` to verify safely. Don't attempt either
+blind in a future session; this was deliberately treated as out of scope for
+a sandbox with no working private-registry credentials, exactly as flagged
+earlier in this document.
+
+If a future session gets a real `NPM_TOKEN`: run `pnpm install && pnpm exec
+tsc --noEmit && pnpm test:jest --runInBand && pnpm lint && pnpm build` with no
+hack needed, fix whatever those 16 component test files (and any production
+component type fallout) actually show, same careful-small-commits discipline
+as everything else on this branch. Until then, this branch
+(`demo/stocks-maxxing-base-only`, on top of `feat/stocks-maxxing-base`) is as
+complete as it can get here.
+
 ## Resuming after a context reset or session restart
 
 Read this file, check `git log --oneline` on this branch for what's actually
