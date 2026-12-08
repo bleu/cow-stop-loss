@@ -19,6 +19,11 @@ ROBINHOOD_FIXED_FEED = ("usdg-usd-shared-svr", "0x61b7e5650328764b076a108eff5fa7
 ROBINHOOD_MAX_AGE = 86400
 ROBINHOOD_MARKET_HOURS = "us_equities_24/5"
 ROBINHOOD_FEED_ALIASES = {"0x941ae714ec6d8130c7b75d67160ca08f1e7d11dd": ("DELL", "RHDELL")}
+# Base (Coinbase tokenized stocks) is the second and, so far, only other chain
+# reviewed for the 24/5 stock-session exception below. Each chain in this set
+# has its own dated review; this is an explicit allowlist, not a general bypass.
+BASE_CHAIN = 8453
+STOCK_SESSION_CHAINS = {ROBINHOOD_CHAIN, BASE_CHAIN}
 ASSET_CLASSES = {"volatile", "usd-pegged", "usd-linked", "other-stable", "unknown"}
 EVIDENCE_FIELDS = ("identityEvidence", "representationEvidence", "methodologyEvidence", "sourceEvidence")
 
@@ -36,20 +41,23 @@ def review_date(value):
     require(parsed.isoformat() == value and parsed <= datetime.date.today(), "Invalid reviewDate")
 
 
-def excluded_reason(feed, *, bounded_price_approved=False, robinhood_stock=False):
+def excluded_reason(feed, *, bounded_price_approved=False, stock_session=False):
     docs = feed.get("docs", {})
     if feed.get("feedCategory") in {"hidden", "deprecating"} or docs.get("hidden") or docs.get("shutdownDate"):
         return "hidden-or-deprecating"
     if not ADDRESS.fullmatch(feed.get("proxyAddress") or ""):
         return "no-onchain-proxy"
-    if docs.get("assetClass") != ("Equity" if robinhood_stock else "Crypto"):
+    # Chainlink labels this singular ("Equity") for most tokenized-stock feeds
+    # but plural ("Equities") for at least one observed Base feed (Coinbase ANT);
+    # accept both rather than silently rejecting a feed over a labeling quirk.
+    if docs.get("assetClass") not in ({"Equity", "Equities"} if stock_session else {"Crypto"}):
         return "non-crypto-price-or-data"
     if docs.get("stablecoinCapped") and not bounded_price_approved:
         return "bounded-price-methodology-not-approved"
     if feed.get("status") not in {None, "active"}:
         return "inactive-feed"
     categories = {"low", "medium", "high", "veryhigh", "new"}
-    if robinhood_stock:
+    if stock_session:
         categories.add("custom")
     if feed.get("feedCategory") not in categories:
         return "unsupported-risk-category"
@@ -75,10 +83,15 @@ def approval_source_reason(feed, approval, identity, *, bounded_price_approved=F
         if feed.get("heartbeat") != ROBINHOOD_MAX_AGE:
             return "unsupported-robinhood-fixed-buy-heartbeat"
     stock = identity.get("robinhoodStockToken") if identity else None
+    coinbase_stock = identity.get("coinbaseStockToken") if identity else None
     market_hours = approval.get("marketHours")
-    robinhood_stock = stock is not None or "marketHours" in approval
+    # Detection is chain-gated up front so a Base approval can never be read as
+    # a Robinhood stock (and vice versa) just because it happens to carry a
+    # "marketHours" key — each chain's 24/5 exception is reviewed separately.
+    robinhood_stock = approval.get("chainId") == ROBINHOOD_CHAIN and (stock is not None or "marketHours" in approval)
+    base_stock = approval.get("chainId") == BASE_CHAIN and (coinbase_stock is not None or "marketHours" in approval)
     if robinhood_stock:
-        if (approval.get("chainId") != ROBINHOOD_CHAIN or approval.get("quote") != "USD"
+        if (approval.get("quote") != "USD"
                 or identity is None or identity.get("assetClass") != "volatile"
                 or identity.get("address", "").lower() != (approval.get("tokenAddress") or "").lower()
                 or approval.get("assetRelationship") != "exact-asset" or not isinstance(stock, dict)
@@ -95,15 +108,35 @@ def approval_source_reason(feed, approval, identity, *, bounded_price_approved=F
             return "unsupported-robinhood-stock-market-session"
         if approval.get("maxAgeSeconds") != ROBINHOOD_MAX_AGE:
             return "stock-age-must-match-fixed-buy"
+    if base_stock:
+        # Coinbase's B20 tokens expose no on-chain issuer-UID getter like
+        # Robinhood's uid(); identity instead rests on Coinbase's own
+        # api.coinbase.com/v1/tokenized-stocks listing (identityEvidence) plus
+        # the live symbol()/decimals() cross-check every approval already gets.
+        if (identity is None or identity.get("assetClass") != "volatile"
+                or identity.get("address", "").lower() != (approval.get("tokenAddress") or "").lower()
+                or approval.get("assetRelationship") != "exact-asset" or not isinstance(coinbase_stock, dict)
+                or not nonempty(coinbase_stock.get("feedBase"))):
+            return "missing-exact-coinbase-stock-identity"
+        if docs.get("baseAsset") != coinbase_stock["feedBase"]:
+            return "stock-feed-identity-differs"
+        if (docs.get("blockchainName"), docs.get("deliveryChannelCode"), docs.get("productTypeCode"), docs.get("quoteAsset")) != (
+                "Base", "DF", "primaryTokenizedPrice", "USD"):
+            return "unsupported-coinbase-stock-price-method"
+        if market_hours != ROBINHOOD_MARKET_HOURS or docs.get("marketHours") != market_hours:
+            return "unsupported-coinbase-stock-market-session"
+        if approval.get("maxAgeSeconds") != ROBINHOOD_MAX_AGE:
+            return "stock-age-must-match-fixed-buy"
+    stock_session = robinhood_stock or base_stock
     category = feed.get("feedCategory")
-    if "sourceCategorySuitability" in approval or (robinhood_stock and category == "custom"):
+    if "sourceCategorySuitability" in approval or (stock_session and category == "custom"):
         suitability = approval.get("sourceCategorySuitability")
-        allowed = {"medium", "custom"} if robinhood_stock else {"medium"}
+        allowed = {"medium", "custom"} if stock_session else {"medium"}
         require(isinstance(suitability, dict) and suitability.get("decision") == "accepted", "Invalid sourceCategorySuitability decision")
-        require(category in allowed and suitability.get("category") == category, "sourceCategorySuitability must match medium or reviewed Robinhood custom source category")
+        require(category in allowed and suitability.get("category") == category, "sourceCategorySuitability must match medium or a reviewed custom stock-session source category")
         require(nonempty(suitability.get("evidence")), "Missing sourceCategorySuitability evidence")
         review_date(suitability.get("reviewDate"))
-    return excluded_reason(feed, bounded_price_approved=bounded_price_approved, robinhood_stock=robinhood_stock)
+    return excluded_reason(feed, bounded_price_approved=bounded_price_approved, stock_session=stock_session)
 
 
 def _fingerprint(snapshot):

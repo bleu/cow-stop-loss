@@ -73,17 +73,18 @@ def screen_directories(directories, tokens, approvals):
         report[chain] = []
         for row in rows:
             docs = row.get("docs", {})
-            robinhood_stock = int(chain) == catalog.ROBINHOOD_CHAIN and docs.get("assetClass") == "Equity"
-            reason = catalog.excluded_reason(row, robinhood_stock=robinhood_stock)
+            chain_id = int(chain)
+            stock_session = chain_id in catalog.STOCK_SESSION_CHAINS and docs.get("assetClass") in {"Equity", "Equities"}
+            expected_source = ("Robinhood" if chain_id == catalog.ROBINHOOD_CHAIN else "Base", "DF", "primaryTokenizedPrice", catalog.ROBINHOOD_MARKET_HOURS)
+            reason = catalog.excluded_reason(row, stock_session=stock_session)
             if reason is None:
                 if docs["quoteAsset"] != "USD":
                     reason = "no-fixed-buy-in-quote"
                 elif row["decimals"] > catalog.MAX_ORACLE_DECIMALS:
                     reason = "unsupported-feed-decimals"
-                elif robinhood_stock and (docs.get("blockchainName"), docs.get("deliveryChannelCode"),
-                                           docs.get("productTypeCode"), docs.get("marketHours")) != (
-                        "Robinhood", "DF", "primaryTokenizedPrice", catalog.ROBINHOOD_MARKET_HOURS):
-                    reason = "unsupported-robinhood-stock-source"
+                elif stock_session and (docs.get("blockchainName"), docs.get("deliveryChannelCode"),
+                                         docs.get("productTypeCode"), docs.get("marketHours")) != expected_source:
+                    reason = "unsupported-stock-session-source"
                 else:
                     reason = "needs-exact-evidence"
             result = {"path": row.get("path"), "name": row.get("name"), "proxyAddress": row.get("proxyAddress"), "reason": reason}
