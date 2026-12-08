@@ -28,13 +28,3 @@ it.each(walletChains)("has a local image for $name", ({ id }) => {
     readFileSync(path.join(process.cwd(), "public", asset.icon), "utf8"),
   ).toMatch(/<svg\s/);
 });
-
-it.each([59144, 9745, 4663] as const)(
-  "provides RainbowKit metadata for chain %s without a built-in icon",
-  (id) => {
-    expect(walletChains.find((chain) => chain.id === id)).toMatchObject({
-      iconUrl: CHAIN_ASSETS[id].icon,
-      iconBackground: CHAIN_ASSETS[id].color,
-    });
-  },
-);

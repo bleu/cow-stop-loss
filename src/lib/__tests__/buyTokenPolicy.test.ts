@@ -113,7 +113,7 @@ describe("fixed USD buy token policy", () => {
           ...order,
           tokenBuy: {
             ...order.tokenBuy,
-            [field]: field === "decimals" ? 6 : "FORGED",
+            [field]: field === "decimals" ? 18 : "FORGED",
           },
         }).success,
       ).toBe(false);
