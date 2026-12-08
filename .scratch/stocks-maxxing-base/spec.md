@@ -217,6 +217,55 @@ GOOGL, INTC, META, MSFT, MSTR, NVDA, ORCL, PLTR, SNDK, SPCX, TSLA already exist 
 Robinhood too. Base-exclusive additions here: NFLX, ANT (Anthropic), NOW
 (ServiceNow) — not in Robinhood's list.
 
+## IMPORTANT: a working tsc is available via a local-only hack (2026-12-08)
+
+`@bleu/ui` is the only package that needs a real `NPM_TOKEN` (GitHub Packages).
+Every other dependency installs fine from the public registry. Trick: **temporarily
+delete the `"@bleu/ui": "^0.1.133",` line from `package.json`'s `dependencies`**,
+then run `NPM_TOKEN=dummy corepack pnpm@9 install --no-frozen-lockfile`. This
+links a real `node_modules` (confirmed: `node_modules/.bin/tsc` works, real
+`pnpm exec jest` likely works too — not yet tried). Running the real
+`node_modules/.bin/tsc --noEmit` against the real project, filtering out lines
+containing `@bleu/ui` (the only package genuinely missing — everything that
+imports it, mostly `src/components/*`, shows cascading "cannot find module"
+and downstream implicit-`any` noise that is NOT a real bug), gives **real,
+trustworthy signal** on every other file, including all of `src/lib/*` and
+every test file.
+
+**This is a local-only, uncommitted verification hack.** `package.json` and
+`pnpm-lock.yaml` are modified on disk right now (as of writing this) to
+support it — check `git status` before trusting anything else about repo
+state, and **revert both files (`git checkout -- package.json pnpm-lock.yaml`)
+before any commit that isn't specifically about re-documenting this trick**.
+If you find `package.json` missing `@bleu/ui` and you didn't just do this
+yourself, that's this hack left applied from an earlier turn — revert it,
+don't assume it's intentional.
+
+This materially changes the plan: the test-suite fixes below don't have to be
+done by careful unverified reasoning anymore. Use this tsc loop — it already
+caught one real bug my manual reasoning missed (`src/lib/tokenCatalog.ts`'s
+`chainId === ROBINHOOD_CHAIN_ID` comparison: I'd assumed a plain `const x = N`
+widens to `number`, but tsc infers the literal type for an unannotated numeric
+const and correctly flagged "types '8453' and '4663' have no overlap") and a
+real production bug my grep-by-chain-name sweep completely missed
+(`src/lib/contracts.ts`'s `POLLER_ADDRESS_BY_CHAIN_ID`, keyed by bare numeric
+literals with no chain names to grep for — already fixed, commit pending).
+
+**Also found: far more test files are affected than the original ~15-file
+estimate** (which only searched for chain *names* like "robinhood"/"sepolia").
+A real `tsc --noEmit` run found **36 test files** with real errors — most from
+bare numeric `chainId: 1`/`chainId: 100` literals my text search never caught.
+Current full list + per-file error counts is in `/tmp/tsc-full-output2.txt` on
+whatever machine ran this (not committed — regenerate with the command below
+if it's gone; don't trust a stale copy).
+
+To regenerate the check:
+```
+# from repo root, after the package.json edit + pnpm install above
+node_modules/.bin/tsc --noEmit 2>&1 > /tmp/tsc-out.txt
+grep -oE "^src/[^(]+\(" /tmp/tsc-out.txt | sed 's/($//' | sort | uniq -c | sort -rn
+```
+
 ## Branch split (2026-12-08)
 
 User decided: network restriction should **hide, not delete** the other
