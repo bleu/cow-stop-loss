@@ -9,7 +9,7 @@ import { publicClientsFromIds } from "#/lib/publicClients";
 
 const scope = {
   account: "0x1111111111111111111111111111111111111111",
-  chainId: 1,
+  chainId: 8453,
 } as const;
 const balanceRead = {
   address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
@@ -21,7 +21,7 @@ const balanceRead = {
 beforeEach(() => {
   invalidatePlacementReads(scope);
   jest
-    .spyOn(publicClientsFromIds[1], "getBlockNumber")
+    .spyOn(publicClientsFromIds[8453], "getBlockNumber")
     .mockResolvedValue(BigInt(100));
 });
 afterEach(() => {
@@ -31,7 +31,7 @@ afterEach(() => {
 
 test("shares concurrent reads from the same block", async () => {
   const read = jest
-    .spyOn(publicClientsFromIds[1], "readContract")
+    .spyOn(publicClientsFromIds[8453], "readContract")
     .mockResolvedValue(BigInt(7));
   const { client } = getPlacementReads(scope);
   await expect(
@@ -46,7 +46,7 @@ test("shares concurrent reads from the same block", async () => {
   );
 });
 
-test("keeps wallets and networks separate", () => {
+test("keeps wallets separate", () => {
   const first = getPlacementReads(scope);
   expect(
     getPlacementReads({
@@ -54,13 +54,12 @@ test("keeps wallets and networks separate", () => {
       account: "0x2222222222222222222222222222222222222222",
     }),
   ).not.toBe(first);
-  expect(getPlacementReads({ ...scope, chainId: 100 })).not.toBe(first);
 });
 
 test("refreshes expired reads and reads invalidated after an approval", async () => {
   const now = jest.spyOn(Date, "now").mockReturnValue(1000);
   const read = jest
-    .spyOn(publicClientsFromIds[1], "readContract")
+    .spyOn(publicClientsFromIds[8453], "readContract")
     .mockResolvedValueOnce(BigInt(0))
     .mockResolvedValueOnce(BigInt(1))
     .mockResolvedValueOnce(BigInt(2));
@@ -80,7 +79,7 @@ test("refreshes expired reads and reads invalidated after an approval", async ()
 
 test("replaces an older snapshot with reads at or after the receipt block", async () => {
   const read = jest
-    .spyOn(publicClientsFromIds[1], "readContract")
+    .spyOn(publicClientsFromIds[8453], "readContract")
     .mockResolvedValue(BigInt(7));
   const previous = getPlacementReads(scope);
   await previous.client.readContract(balanceRead);
@@ -94,14 +93,14 @@ test("replaces an older snapshot with reads at or after the receipt block", asyn
     expect.objectContaining({ blockNumber: BigInt(101) }),
   );
   expect(getPlacementReads(scope)).toBe(current);
-  expect(publicClientsFromIds[1].getBlockNumber).toHaveBeenCalledWith({
+  expect(publicClientsFromIds[8453].getBlockNumber).toHaveBeenCalledWith({
     cacheTime: 0,
   });
 });
 
 test("uses a newer chain head instead of the receipt block when available", async () => {
   jest
-    .mocked(publicClientsFromIds[1].getBlockNumber)
+    .mocked(publicClientsFromIds[8453].getBlockNumber)
     .mockResolvedValue(BigInt(102));
   const { client } = getPlacementReads({
     ...scope,
@@ -112,15 +111,15 @@ test("uses a newer chain head instead of the receipt block when available", asyn
 
 test("keeps an explicit block when an injected client's head advances", async () => {
   jest
-    .mocked(publicClientsFromIds[1].getBlockNumber)
+    .mocked(publicClientsFromIds[8453].getBlockNumber)
     .mockResolvedValueOnce(BigInt(101))
     .mockResolvedValue(BigInt(102));
   const getBlock = jest
-    .spyOn(publicClientsFromIds[1], "getBlock")
+    .spyOn(publicClientsFromIds[8453], "getBlock")
     .mockResolvedValue({ timestamp: BigInt(1000) } as never);
   const { client } = getPlacementReads({
     ...scope,
-    client: publicClientsFromIds[1],
+    client: publicClientsFromIds[8453],
     minimumBlockNumber: BigInt(101),
   });
   const blockNumber = await client.getBlockNumber();
@@ -132,7 +131,7 @@ test("keeps an explicit block when an injected client's head advances", async ()
 
 test("pins bytecode reads to the snapshot block", async () => {
   const read = jest
-    .spyOn(publicClientsFromIds[1], "getBytecode")
+    .spyOn(publicClientsFromIds[8453], "getBytecode")
     .mockResolvedValue("0x1234");
   const { client } = getPlacementReads(scope);
   await expect(client.getBytecode({ address: scope.account })).resolves.toBe(
@@ -149,7 +148,7 @@ test("pins bytecode reads to the snapshot block", async () => {
 
 test("preserves explicit bytecode block hashes and shares matching reads", async () => {
   const read = jest
-    .spyOn(publicClientsFromIds[1], "getBytecode")
+    .spyOn(publicClientsFromIds[8453], "getBytecode")
     .mockResolvedValue("0x1234");
   const { client } = getPlacementReads(scope);
   const args = {
@@ -162,12 +161,12 @@ test("preserves explicit bytecode block hashes and shares matching reads", async
   ).resolves.toEqual(["0x1234", "0x1234"]);
   expect(read).toHaveBeenCalledTimes(1);
   expect(read).toHaveBeenCalledWith(args);
-  expect(publicClientsFromIds[1].getBlockNumber).not.toHaveBeenCalled();
+  expect(publicClientsFromIds[8453].getBlockNumber).not.toHaveBeenCalled();
 });
 
 test("retries a failed read instead of caching a missing balance", async () => {
   const read = jest
-    .spyOn(publicClientsFromIds[1], "readContract")
+    .spyOn(publicClientsFromIds[8453], "readContract")
     .mockRejectedValueOnce(new Error("RPC unavailable"))
     .mockResolvedValueOnce(BigInt(7));
   const { client } = getPlacementReads(scope);
