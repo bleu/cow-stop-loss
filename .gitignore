@@ -54,3 +54,6 @@ next-env.d.ts
 
 # docs build
 /docs/dist
+
+# scratch notes, not for commit
+/thoughts/
