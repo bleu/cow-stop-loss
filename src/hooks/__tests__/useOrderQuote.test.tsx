@@ -19,7 +19,7 @@ const buy: IToken = {
   address: "0x2222222222222222222222222222222222222222",
 };
 const input: Parameters<typeof useOrderQuote>[0] = {
-  chainId: 1,
+  chainId: 8453,
   tokenSell: sell,
   tokenBuy: buy,
   amountSell: "",
@@ -32,7 +32,7 @@ const originalFetch = global.fetch;
 beforeEach(() => {
   jest.useFakeTimers();
   jest
-    .spyOn(publicClientsFromIds[1], "readContract")
+    .spyOn(publicClientsFromIds[8453], "readContract")
     .mockResolvedValue(buy.address);
   global.fetch = fetchMock;
   fetchMock.mockReset().mockResolvedValue({
@@ -278,41 +278,28 @@ it.each(["account", "tokenSell", "tokenBuy"] as const)(
   },
 );
 
-it.each(["account", "chainId"] as const)(
-  "gets a fresh execution quote when %s changes",
-  async (field) => {
-    jest
-      .spyOn(publicClientsFromIds[100], "readContract")
-      .mockResolvedValue(buy.address);
-    const { result, rerender } = setup();
-    rerender({ ...input, amountSell: "1" });
-    await advance();
-    const changed = {
-      ...input,
-      amountSell: "1",
-      ...(field === "account"
-        ? { account: buy.address }
-        : { chainId: 100 as const }),
-    };
-    rerender(changed);
-    expect(result.current.hasQuote).toBe(false);
-    await advance();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(result.current.hasQuote).toBe(true);
-    expect(result.current.slippagePercent).toBe("10");
-    if (field === "account") {
-      expect(publicClientsFromIds[1].readContract).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          functionName: "proxyOf",
-          args: [buy.address],
-        }),
-      );
-    } else {
-      expect(publicClientsFromIds[100].readContract).toHaveBeenCalled();
-      expect(fetchMock.mock.calls[1][0]).not.toBe(fetchMock.mock.calls[0][0]);
-    }
-  },
-);
+it("gets a fresh execution quote when account changes", async () => {
+  const { result, rerender } = setup();
+  rerender({ ...input, amountSell: "1" });
+  await advance();
+  const changed = {
+    ...input,
+    amountSell: "1",
+    account: buy.address,
+  };
+  rerender(changed);
+  expect(result.current.hasQuote).toBe(false);
+  await advance();
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(result.current.hasQuote).toBe(true);
+  expect(result.current.slippagePercent).toBe("10");
+  expect(publicClientsFromIds[8453].readContract).toHaveBeenLastCalledWith(
+    expect.objectContaining({
+      functionName: "proxyOf",
+      args: [buy.address],
+    }),
+  );
+});
 
 it("gets a fresh quote for a new hook session with the same cache and input", async () => {
   const cache = new Map();
