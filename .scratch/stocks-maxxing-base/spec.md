@@ -160,6 +160,92 @@ GOOGL, INTC, META, MSFT, MSTR, NVDA, ORCL, PLTR, SNDK, SPCX, TSLA already exist 
 Robinhood too. Base-exclusive additions here: NFLX, ANT (Anthropic), NOW
 (ServiceNow) — not in Robinhood's list.
 
+## Pipeline internals read so far (2026-12-07) — don't re-read these cold
+
+Read in full: `scripts/token_catalog/expansion.py`, `scripts/token_catalog/
+instruments.py`, `scripts/token_catalog/snapshot.py`. Not yet read:
+`metadata.py`, `live.py`, `observations.py`, `assets.py`, and the
+`scripts/test_catalog*.py` suite (~1800 lines) — read these before changing
+`snapshot.py`/`instruments.py`, since that's where the safety invariants are
+tested.
+
+**The Robinhood-only restriction is duplicated in Python, not just TS.** Two
+places enforce it, and both need a matching, deliberate generalization (not a
+blanket loosening):
+
+1. `src/lib/tokenCatalog.ts` (`parseOracleApprovals`) — the TS runtime check the
+   app actually uses at request time.
+2. `scripts/token_catalog/snapshot.py` (`approval_source_reason`) — the Python
+   check that validates `scripts/catalog-policy.json` and regenerates
+   `src/lib/tokenCatalogData.json`. This is the one that actually matters for
+   whether `python3 -m unittest discover -s scripts -p 'test_catalog*.py'` and
+   `pnpm catalog prepare --check` pass.
+
+In `snapshot.py`, `approval_source_reason` detects a Robinhood stock approval
+via `identity.get("robinhoodStockToken")` (a Robinhood-specific identity field
+holding `{"uid": "0x<64 hex>", "feedBase": "<ticker>"}`, checked against the
+token's live `uid()` getter) **and/or** `"marketHours" in approval`, then
+requires `approval["chainId"] == ROBINHOOD_CHAIN` inside that branch. To extend
+this to Base:
+- Need a parallel identity marker for Coinbase tokens — e.g.
+  `identity.get("coinbaseStockToken")` — since Coinbase's B20 tokens don't have
+  Robinhood's `uid()` getter; identity instead comes from Coinbase's own
+  `api.coinbase.com/v1/tokenized-stocks` listing (ISIN + live contract address),
+  which is the identityEvidence we already have. Design a Coinbase-appropriate
+  required-fields check analogous to the uid regex (e.g. require `isin` matching
+  `^[A-Z]{2}[A-Z0-9]{9}[0-9]$` plus the exact `contract_address` match), not a
+  literal copy of the uid scheme.
+- Widen the `chainId == ROBINHOOD_CHAIN` check to an explicit allowlist of two
+  chains (Robinhood, Base) — keep it an allowlist, not "any chain", since an
+  unreviewed chain hitting this branch is the exact hole the original check
+  prevents.
+- `ROBINHOOD_FEED_ALIASES` is a narrow one-off (Dell's feed ticker differs from
+  its symbol on Robinhood) — check whether any of the 18 Base symbols need an
+  analogous alias (ANT is the one to double check: Coinbase's ANT = Anthropic,
+  PBC, ticker collision risk with "Aragon Network Token (ANT)" if that's already
+  in the general crypto catalog on Base — check `tokenCatalogData.json` for an
+  existing Base `ANT` entry before adding this one, and disambiguate by address,
+  not symbol, if so).
+- `check_sell`/`stage()` reuse `assetRelationship: "exact-asset"` generically —
+  no chain gate there, so no change needed in that part.
+
+**The pipeline doesn't auto-generate stock approvals.** `discover_instruments`
+(in `expansion.py`) only *reports* candidate stock feed rows (terminal reason
+`"session-guard-required"` for rows that pass every structural check and are
+just waiting on the manual 24/5-exception sign-off — confirmed by tracing
+`stock_report()`'s branches against the real Coinbase Base feed JSON: it ends on
+exactly that reason for e.g. `cbtsla-usd`). Someone hand-wrote the 33 Robinhood
+stock approval entries (evidence fields, `assetRelationship`, etc.) and ran them
+through `stage()` for live verification — that's why they carry
+`"verificationBatch": "bulk-20261124T124809Z"` and a `snapshotFingerprint`.
+**Do the same for the 18 Base entries**: hand-write them (template =
+the Robinhood AAPL entry in `catalog-policy.json`, data = the verified table in
+this file), then run them through the real `scripts/catalog.py stage` command
+(need to read `catalog.py`'s CLI args and `live.py` to know the exact invocation
+and what `live.verify_candidate_routes` re-checks on-chain before accepting them)
+rather than hand-editing `tokenCatalogData.json` directly.
+
+**`stock_report`'s issuer filter** (`instruments.issuer_stock_row`) matches
+Robinhood by `asset.startswith("Robinhood ") or name.startswith("Robinhood ")
+or "(Robinhood Tokenized" in asset`, and Ondo by `"(Ondo Tokenized" in asset or
+"(Ondo API)" in name`. Coinbase's Base feeds have top-level `name: "Coinbase
+TSLA"` and `assetName: "Tesla (Coinbase Tokenized Equity)"` (confirmed on the
+live `cbtsla-usd` feed JSON) — add a third branch:
+`name.startswith("Coinbase ") or "(Coinbase Tokenized Equity)" in asset`.
+
+**Issuer snapshot pinning doesn't fit Coinbase's API as-is.** `instruments.
+fetch_issuer` does one GET with an optional exact sha256 pin — fine for
+Robinhood's single-document registry, but Coinbase's identity source is two
+paginated REST endpoints (478 tokens across 5 pages for `/v1/tokenized-stocks`,
+plus `/v1/tokenized-stocks/nav-feeds`) that changes as Coinbase lists more
+stocks. Plan: write a small Coinbase-specific fetch function (not reusing
+`fetch_issuer` literally) that paginates both endpoints fully, assembles a
+canonical combined JSON blob, and pins *that* blob's sha256 as our own
+point-in-time snapshot (write it to `scripts/catalog-sources.json` the same way
+`ISSUER_SOURCES["ondo"]`/`["robinhood"]` do) — we choose the pin, same as every
+other source's `(url, sha256)` tuple; it just can't be "the hash of one plain
+HTTP GET" like the others.
+
 ## Next concrete steps (in order)
 
 1. Read `scripts/token_catalog/metadata.py`, `expansion.py`, `snapshot.py` to
