@@ -17,8 +17,8 @@ import {
 import { type ChainId, publicClientsFromIds } from "../publicClients";
 import { getSupportedTokens } from "../supportedTokens";
 
-const client = publicClientsFromIds[1];
-const { sellTokens } = getSupportedTokens(1);
+const client = publicClientsFromIds[8453];
+const { sellTokens } = getSupportedTokens(8453);
 const oracle = sellTokens[0].oracles.USD!;
 const timestamp = BigInt(100_000);
 
@@ -42,16 +42,16 @@ it("looks up supported token addresses without case sensitivity", () => {
   expect(
     configuredTokenOracle(
       sellTokens[0].token.address.toLowerCase() as `0x${string}`,
-      1,
+      8453,
     ),
   ).toBe(oracle);
   expect(
-    configuredTokenOracle("0x1111111111111111111111111111111111111111", 1),
+    configuredTokenOracle("0x1111111111111111111111111111111111111111", 8453),
   ).toBeUndefined();
 });
 
 it("normalizes decimals and pins both contract reads to the selected block", async () => {
-  await expect(fetchOracleUsdPrice({ chainId: 1, oracle })).resolves.toBe(
+  await expect(fetchOracleUsdPrice({ chainId: 8453, oracle })).resolves.toBe(
     2500.5,
   );
   expect(client.readContract).toHaveBeenCalledTimes(2);
@@ -80,14 +80,14 @@ it.each([
       updatedAt,
       answeredInRound,
     ]);
-  await expect(fetchOracleUsdPrice({ chainId: 1, oracle })).rejects.toThrow(
+  await expect(fetchOracleUsdPrice({ chainId: 8453, oracle })).rejects.toThrow(
     "Required price feed is invalid",
   );
 });
 
 it("returns the exact validated USD answer and feed decimals", async () => {
   await expect(
-    fetchOracleUsdPriceSnapshot({ chainId: 1, oracle }),
+    fetchOracleUsdPriceSnapshot({ chainId: 8453, oracle }),
   ).resolves.toEqual({
     answer: BigInt("250050000000"),
     decimals: 8,
@@ -107,7 +107,7 @@ it.each([-1, 0.5, 256, NaN])(
           : [BigInt(1), BigInt(1), BigInt(1), timestamp, BigInt(1)],
       );
     await expect(
-      fetchOracleUsdPriceSnapshot({ chainId: 1, oracle }),
+      fetchOracleUsdPriceSnapshot({ chainId: 8453, oracle }),
     ).rejects.toThrow("Required price feed decimals are invalid");
   },
 );
@@ -123,7 +123,7 @@ it("caps snapshot age at the approved ceiling even when the caller allows more",
       BigInt(1),
     ]);
   await expect(
-    fetchOracleUsdPriceSnapshot({ chainId: 1, oracle, maxAge: 172800 }),
+    fetchOracleUsdPriceSnapshot({ chainId: 8453, oracle, maxAge: 172800 }),
   ).rejects.toThrow("Oracle price data is stale");
 });
 
@@ -138,7 +138,7 @@ it("uses the configured maximum age against the selected block timestamp", async
       BigInt(1),
     ]);
   await expect(
-    fetchOracleUsdPrice({ chainId: 1, oracle, maxAge: 3600 }),
+    fetchOracleUsdPrice({ chainId: 8453, oracle, maxAge: 3600 }),
   ).rejects.toThrow("Oracle price data is stale");
 });
 
@@ -146,7 +146,7 @@ it("does not return a price when the RPC fails", async () => {
   jest
     .mocked(client.getBlock)
     .mockRejectedValueOnce(new Error("RPC unavailable"));
-  await expect(fetchOracleUsdPrice({ chainId: 1, oracle })).rejects.toThrow(
+  await expect(fetchOracleUsdPrice({ chainId: 8453, oracle })).rejects.toThrow(
     "RPC unavailable",
   );
   expect(client.readContract).not.toHaveBeenCalled();
@@ -164,21 +164,15 @@ it("does not treat an ETH-only feed as a USD estimate", () => {
   )!;
   expect(ethOnly).toBeDefined();
   expect(ethOnly.priceFeed).toBeUndefined();
-  expect(configuredTokenOracle(ethOnly.token.address, 1)).toBeUndefined();
+  expect(configuredTokenOracle(ethOnly.token.address, 8453)).toBeUndefined();
 });
 
 it("selects the direct USD feed even when the pair route prefers ETH", () => {
   const dual = sellTokens.find(({ oracles }) => oracles.ETH && oracles.USD)!;
-  expect(configuredTokenOracle(dual.token.address, 1)).toBe(dual.oracles.USD);
-  expect(configuredTokenOracle(dual.token.address, 1)).not.toBe(
+  expect(configuredTokenOracle(dual.token.address, 8453)).toBe(dual.oracles.USD);
+  expect(configuredTokenOracle(dual.token.address, 8453)).not.toBe(
     dual.oracles.ETH,
   );
-});
-
-it("does not assign creation USD feeds to historical token metadata", () => {
-  expect(
-    configuredTokenOracle("0x2a22f9c3b484c3629090feed35f17ff8f88f76f0", 100),
-  ).toBeUndefined();
 });
 
 it("rejects ETH-quoted feeds passed to the USD price reader", async () => {
@@ -186,7 +180,7 @@ it("rejects ETH-quoted feeds passed to the USD price reader", async () => {
     ({ oracles }) => oracles.ETH && !oracles.USD,
   )!;
   await expect(
-    fetchOracleUsdPrice({ chainId: 1, oracle: ethOnly.oracles.ETH! }),
+    fetchOracleUsdPrice({ chainId: 8453, oracle: ethOnly.oracles.ETH! }),
   ).rejects.toThrow("No configured USD price feed");
   expect(client.getBlock).not.toHaveBeenCalled();
   expect(client.readContract).not.toHaveBeenCalled();

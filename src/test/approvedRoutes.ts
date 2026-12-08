@@ -55,6 +55,9 @@ export const TEST_SUPPORTED_TOKENS: Partial<Record<ChainId, SupportedTokens>> =
           ETH: "0x6df09e975c830ecae5bd4ed9d90f3a95a4f88012",
           USD: "0x547a514d5e3769680ce22b2361c10ea13619e8a9",
         }),
+        testApprovedToken(8453, "LINK", {
+          ETH: "0x492575fdd11a0fcf2c6c719867890a7648d526eb",
+        }),
       ],
       buyToken: testApprovedToken(8453, "USDC", {
         ETH: "0x986b5e1e1755e3c2440e960477f25201b0a8bbd4",
