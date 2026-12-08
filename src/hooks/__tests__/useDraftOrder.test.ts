@@ -28,7 +28,7 @@ import {
 import { useDraftOrder } from "../useDraftOrder";
 
 const safeAddress = "0x1111111111111111111111111111111111111111";
-const { sellTokens, buyToken } = getSupportedTokens(1);
+const { sellTokens, buyToken } = getSupportedTokens(8453);
 const weth = sellTokens.find(({ token }) => token.symbol === "WETH")!;
 const cbBtc = sellTokens.find(({ token }) => token.symbol === "cbBTC")!;
 const orderInput: SwapData = {
@@ -44,7 +44,7 @@ const orderInput: SwapData = {
 
 describe("Supported stop loss draft creation", () => {
   beforeEach(() => {
-    for (const chainId of [1, 100] as const) {
+    for (const chainId of [8453] as const) {
       invalidatePlacementReads({ account: safeAddress, chainId });
       jest
         .spyOn(publicClientsFromIds[chainId], "getBlockNumber")
@@ -70,7 +70,7 @@ describe("Supported stop loss draft creation", () => {
       };
     });
     jest
-      .spyOn(publicClientsFromIds[1], "readContract")
+      .spyOn(publicClientsFromIds[8453], "readContract")
       .mockImplementation(async ({ address, functionName }) => {
         if (functionName === "decimals") return 8;
         const answer =
@@ -93,7 +93,7 @@ describe("Supported stop loss draft creation", () => {
           amountBuy: "1",
           strikePrice: "2000",
         },
-        1,
+        8453,
         safeAddress,
       ),
     ).resolves.toMatchObject({
@@ -115,7 +115,7 @@ describe("Supported stop loss draft creation", () => {
           slippagePercent: "1.052631578947368421",
           amountBuy: "1",
         },
-        1,
+        8453,
         safeAddress,
       ),
     ).resolves.toMatchObject({
@@ -135,7 +135,7 @@ describe("Supported stop loss draft creation", () => {
           limitPriceSource: "price",
           limitPrice: "94.0000000000000000000001",
         },
-        1,
+        8453,
         safeAddress,
       ),
     ).resolves.toMatchObject({
@@ -156,7 +156,7 @@ describe("Supported stop loss draft creation", () => {
           limitPriceSource,
           limitPrice: "94",
         },
-        1,
+        8453,
         safeAddress,
       );
       expect(draft).toMatchObject({ amountBuy: "93.1", limitPrice: "93.1" });
@@ -175,11 +175,11 @@ describe("Supported stop loss draft creation", () => {
             limitPriceSource: "price",
             limitPrice,
           },
-          1,
+          8453,
           safeAddress,
         ),
       ).rejects.toThrow("Limit price");
-      expect(publicClientsFromIds[1].readContract).not.toHaveBeenCalled();
+      expect(publicClientsFromIds[8453].readContract).not.toHaveBeenCalled();
     },
   );
 
@@ -193,7 +193,7 @@ describe("Supported stop loss draft creation", () => {
         amountBuy: "1",
         strikePrice: "2000",
       },
-      1,
+      8453,
       safeAddress,
     );
 
@@ -211,27 +211,27 @@ describe("Supported stop loss draft creation", () => {
 
   it("uses the current pair's configured feeds without a cached route", async () => {
     await expect(
-      useDraftOrder.getState().createDraftOrder(orderInput, 1, safeAddress),
+      useDraftOrder.getState().createDraftOrder(orderInput, 8453, safeAddress),
     ).resolves.toMatchObject({
-      ...configuredTokenRoute({ chainId: 1, ...orderInput }),
+      ...configuredTokenRoute({ chainId: 8453, ...orderInput }),
       oraclePrice: 60000,
     });
   });
 
   it("resolves the selected pair again after creating a different draft", async () => {
-    await useDraftOrder.getState().createDraftOrder(orderInput, 1, safeAddress);
+    await useDraftOrder.getState().createDraftOrder(orderInput, 8453, safeAddress);
 
     await expect(
       useDraftOrder
         .getState()
         .createDraftOrder(
           { ...orderInput, tokenSell: weth.token },
-          1,
+          8453,
           safeAddress,
         ),
     ).resolves.toMatchObject({
       ...configuredTokenRoute({
-        chainId: 1,
+        chainId: 8453,
         tokenSell: weth.token,
         tokenBuy: buyToken.token,
       }),
@@ -240,11 +240,11 @@ describe("Supported stop loss draft creation", () => {
 
   it("does not produce a draft when a configured feed cannot be read", async () => {
     jest
-      .mocked(publicClientsFromIds[1].readContract)
+      .mocked(publicClientsFromIds[8453].readContract)
       .mockRejectedValue(new Error("RPC unavailable"));
 
     await expect(
-      useDraftOrder.getState().createDraftOrder(orderInput, 1, safeAddress),
+      useDraftOrder.getState().createDraftOrder(orderInput, 8453, safeAddress),
     ).rejects.toThrow("RPC unavailable");
   });
 
@@ -260,9 +260,9 @@ describe("Supported stop loss draft creation", () => {
     useAdvancedSettingsStore.getState().setAdvancedSettings(settings);
 
     await expect(
-      useDraftOrder.getState().createDraftOrder(orderInput, 1, safeAddress),
+      useDraftOrder.getState().createDraftOrder(orderInput, 8453, safeAddress),
     ).resolves.toMatchObject({
-      ...configuredTokenRoute({ chainId: 1, ...orderInput }),
+      ...configuredTokenRoute({ chainId: 8453, ...orderInput }),
       receiver: "0x4444444444444444444444444444444444444444",
       maxHoursSinceOracleUpdates: 2,
       partiallyFillable: true,
@@ -276,14 +276,14 @@ describe("Supported stop loss draft creation", () => {
         ...defaultAdvancedSettings,
         maxHoursSinceOracleUpdates,
       });
-      jest.mocked(publicClientsFromIds[1].getBlock).mockResolvedValue({
+      jest.mocked(publicClientsFromIds[8453].getBlock).mockResolvedValue({
         number: BigInt(100),
         timestamp: BigInt(3602),
       } as Awaited<ReturnType<(typeof publicClientsFromIds)[1]["getBlock"]>>);
 
       const draft = useDraftOrder
         .getState()
-        .createDraftOrder(orderInput, 1, safeAddress);
+        .createDraftOrder(orderInput, 8453, safeAddress);
       if (maxHoursSinceOracleUpdates === 1) {
         await expect(draft).rejects.toThrow("Oracle price data is stale.");
       } else {
@@ -302,43 +302,9 @@ describe("Supported stop loss draft creation", () => {
           ...orderInput,
           tokenSell: { ...orderInput.tokenSell, decimals: 18 },
         },
-        1,
+        8453,
         safeAddress,
       ),
     ).rejects.toThrow("Unsupported sell token on this chain");
-  });
-
-  it("uses the catalog USDT token as the fixed Gnosis buy token", async () => {
-    const gnosisTokens = getSupportedTokens(100);
-    const gnosisWeth = gnosisTokens.sellTokens.find(
-      ({ token }) => token.symbol === "WETH",
-    )!;
-    expect(gnosisTokens.buyToken.token.symbol).toBe("USDT");
-    jest
-      .spyOn(publicClientsFromIds[100], "readContract")
-      .mockImplementation(async ({ address, functionName }) => {
-        if (functionName === "decimals") return 8;
-        const answer =
-          address?.toLowerCase() ===
-          "0xa767f745331d267c7751297d982b050c93985627"
-            ? BigInt("200000000000")
-            : BigInt("100000000");
-        return [BigInt(1), answer, BigInt(1), BigInt(1), BigInt(1)];
-      });
-
-    await expect(
-      useDraftOrder.getState().createDraftOrder(
-        {
-          ...orderInput,
-          tokenSell: gnosisWeth.token,
-          tokenBuy: gnosisTokens.buyToken.token,
-        },
-        100,
-        safeAddress,
-      ),
-    ).resolves.toMatchObject({
-      tokenBuyOracle: gnosisTokens.buyToken.priceFeed,
-      oraclePrice: 2000,
-    });
   });
 });
