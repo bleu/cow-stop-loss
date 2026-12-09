@@ -4,8 +4,8 @@ import { useFormContext, useWatch } from "react-hook-form";
 
 import {
   calculateLimitPrice,
-  effectiveLimitPrice,
   calculateSlippagePercent,
+  effectiveLimitPrice,
 } from "#/lib/calculateAmounts";
 import { TOOLTIP_DESCRIPTIONS } from "#/lib/tooltipDescriptions";
 import { SwapData } from "#/lib/types";

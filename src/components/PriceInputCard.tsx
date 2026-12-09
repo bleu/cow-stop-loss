@@ -11,6 +11,13 @@ import { formatMarketPriceForInput } from "#/utils/priceFormatting";
 
 import { InfoTooltip } from "./ui/tooltip";
 
+// The market price is rounded when copied into the trigger field, which leaves
+// rounding dust (e.g. 8e-8) in the derived drop. Treat it as no drop.
+function dropPercentForInput(trigger: number, market: number) {
+  const drop = (1 - trigger / market) * 100;
+  return Math.abs(drop) < 0.0001 ? "0" : String(Number(drop.toFixed(8)));
+}
+
 export const PriceInputCard = memo(PriceInputCardComponent);
 
 function PriceInputCardComponent({ disabled }: { disabled?: boolean }) {
@@ -61,14 +68,7 @@ function PriceInputCardComponent({ disabled }: { disabled?: boolean }) {
                 if (value === "percent")
                   setPercent(
                     marketPrice && Number(triggerPrice) > 0
-                      ? String(
-                          Number(
-                            (
-                              (1 - Number(triggerPrice) / marketPrice) *
-                              100
-                            ).toFixed(4),
-                          ),
-                        )
+                      ? dropPercentForInput(Number(triggerPrice), marketPrice)
                       : "",
                   );
                 setMode(value);
