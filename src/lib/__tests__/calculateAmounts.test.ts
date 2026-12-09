@@ -2,6 +2,7 @@ import {
   calculateAmounts,
   calculateLimitPrice,
   calculateSlippagePercent,
+  effectiveLimitPrice,
   getOrderAmounts,
 } from "../calculateAmounts";
 import type { LimitPriceSource, SwapData } from "../types";
@@ -389,3 +390,29 @@ it.each(["0", "-1", "NaN", "1e3", "0.0000000000000000001"])(
     ).toThrow("Trigger price must be positive with at most 18 decimal places");
   },
 );
+
+describe("effectiveLimitPrice", () => {
+  const tokens = { sellDecimals: 18, buyDecimals: 6 };
+
+  it("returns the price implied by the rounded-up buy amount", () => {
+    expect(
+      effectiveLimitPrice({
+        limitPrice: "906.896549",
+        amount: "0.001",
+        ...tokens,
+      }),
+    ).toBe("906.897");
+  });
+
+  it("keeps an exactly representable price unchanged", () => {
+    expect(
+      effectiveLimitPrice({ limitPrice: "900", amount: "1", ...tokens }),
+    ).toBe("900");
+  });
+
+  it("falls back to the intended price when the amount is unusable", () => {
+    expect(
+      effectiveLimitPrice({ limitPrice: "900", amount: "", ...tokens }),
+    ).toBe("900");
+  });
+});

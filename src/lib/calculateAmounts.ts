@@ -126,6 +126,42 @@ export function calculateAmounts({
   };
 }
 
+/**
+ * Limit price implied by the order amounts (buyAmount is rounded up), computed
+ * like the order details page so the form and the details show the same value.
+ * Falls back to the intended limit price when the amounts are not usable.
+ */
+export function effectiveLimitPrice({
+  limitPrice,
+  amount,
+  sellDecimals,
+  buyDecimals,
+}: {
+  limitPrice: string;
+  amount: string;
+  sellDecimals: number;
+  buyDecimals: number;
+}): string {
+  try {
+    const limit = parseUnits(limitPrice, 22);
+    const sellAmount = parsePositiveDecimal(amount, sellDecimals, "Amount");
+    const buyDenominator = parseUnits("1", sellDecimals + 22);
+    const buyAmount =
+      (sellAmount * limit * parseUnits("1", buyDecimals) +
+        buyDenominator -
+        BigInt(1)) /
+      buyDenominator;
+    if (buyAmount === BigInt(0)) return limitPrice;
+    return formatUnits(
+      (buyAmount * parseUnits("1", sellDecimals + 18)) /
+        (sellAmount * parseUnits("1", buyDecimals)),
+      18,
+    );
+  } catch {
+    return limitPrice;
+  }
+}
+
 export function getOrderAmounts(data: Omit<SwapData, "validTo">) {
   const amounts = calculateAmounts({
     isSellOrder: data.isSellOrder,
