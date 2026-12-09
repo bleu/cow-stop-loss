@@ -168,7 +168,7 @@ it.each(["fresh", "stale sell", "stale buy", "user limit"])(
       .mocked(fetchOraclePairPrice)
       .mockImplementation(actual.fetchOraclePairPrice);
     const { sellTokens, buyToken } = getSupportedTokens(8453);
-    const sell = sellTokens.find(({ token }) => token.symbol === "WETH")!;
+    const sell = sellTokens.find(({ token }) => token.symbol === "AAPLc")!;
     const sellCeiling = sell.oracleApprovals!.USD!.maxAgeSeconds;
     const buyCeiling = buyToken.oracleApprovals!.USD!.maxAgeSeconds;
     const sellAge = scenario === "stale sell" ? sellCeiling + 1 : 1000;

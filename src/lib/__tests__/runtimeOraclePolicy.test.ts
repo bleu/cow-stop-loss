@@ -661,9 +661,9 @@ it("requires volatile identity even when every TEST-only oracle route is approve
   jest
     .spyOn(catalog, "findTokenOracles")
     .mockReturnValue(configured.buyToken.oracles);
-  jest
-    .spyOn(catalog, "findTokenOracleApprovals")
-    .mockReturnValue({ USD: { maxAgeSeconds: 900 } });
+  jest.spyOn(catalog, "findTokenOracleApprovals").mockReturnValue({
+    USD: { maxAgeSeconds: 900, marketHours: "us_equities_24/5" },
+  });
   const actual = supported.getSupportedTokens(8453);
   const expected = catalog.TOKEN_CATALOG.filter(
     (token) =>

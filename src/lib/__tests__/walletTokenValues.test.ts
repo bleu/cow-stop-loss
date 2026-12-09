@@ -27,12 +27,12 @@ function expectPinnedReads(rpc: ReturnType<typeof walletTokenRpc>) {
 it("loads exact token balances and USD values at a pinned block", async () => {
   const rpc = walletTokenRpc();
   const { sellTokens } = getSupportedTokens(8453);
-  const weth = sellTokens.find(({ token }) => token.symbol === "WETH")!;
-  const btc = sellTokens.find(({ token }) => token.symbol === "cbBTC")!;
-  rpc.setBalance(weth.token.address, BigInt("2450000000000000001"));
-  rpc.setBalance(btc.token.address, BigInt("3500000"));
-  rpc.setFeed(weth.oracles.USD!, BigInt("268000000000"));
-  rpc.setFeed(btc.oracles.USD!, BigInt("97240000000000000000000"), 18);
+  const aaplc = sellTokens.find(({ token }) => token.symbol === "AAPLc")!;
+  const tslac = sellTokens.find(({ token }) => token.symbol === "TSLAc")!;
+  rpc.setBalance(aaplc.token.address, BigInt("245000001"));
+  rpc.setBalance(tslac.token.address, BigInt("3500000"));
+  rpc.setFeed(aaplc.oracles.USD!, BigInt("268000000000"));
+  rpc.setFeed(tslac.oracles.USD!, BigInt("97240000000000000000000"), 18);
 
   const snapshot = await fetchWalletTokenValues({
     chainId: 8453,
@@ -41,16 +41,16 @@ it("loads exact token balances and USD values at a pinned block", async () => {
   });
 
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "WETH"),
-  ).toMatchObject({ balance: BigInt("2450000000000000001"), usdPrice: 2680 });
+    snapshot.tokens.find(({ token }) => token.symbol === "AAPLc"),
+  ).toMatchObject({ balance: BigInt("245000001"), usdPrice: 2680 });
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "WETH")?.usdValue,
+    snapshot.tokens.find(({ token }) => token.symbol === "AAPLc")?.usdValue,
   ).toBeCloseTo(6566);
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "cbBTC"),
+    snapshot.tokens.find(({ token }) => token.symbol === "TSLAc"),
   ).toMatchObject({ balance: BigInt("3500000"), usdPrice: 97240 });
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "cbBTC")?.usdValue,
+    snapshot.tokens.find(({ token }) => token.symbol === "TSLAc")?.usdValue,
   ).toBeCloseTo(3403.4);
   expectPinnedReads(rpc);
 });
@@ -84,26 +84,26 @@ it.each(supportedChainIds)(
 it("keeps zero, missing balances, and missing prices distinct", async () => {
   const rpc = walletTokenRpc();
   const { sellTokens } = getSupportedTokens(8453);
-  const weth = sellTokens.find(({ token }) => token.symbol === "WETH")!;
-  const link = sellTokens.find(({ token }) => token.symbol === "LINK")!;
-  const btc = sellTokens.find(({ token }) => token.symbol === "cbBTC")!;
-  rpc.setBalance(weth.token.address, BigInt(0));
-  rpc.setFeed(weth.oracles.USD!, BigInt("268000000000"));
-  rpc.setFeed(link.oracles.USD!, BigInt("1420000000"));
-  rpc.setBalance(btc.token.address, BigInt("3500000"));
+  const aaplc = sellTokens.find(({ token }) => token.symbol === "AAPLc")!;
+  const msftc = sellTokens.find(({ token }) => token.symbol === "MSFTc")!;
+  const tslac = sellTokens.find(({ token }) => token.symbol === "TSLAc")!;
+  rpc.setBalance(aaplc.token.address, BigInt(0));
+  rpc.setFeed(aaplc.oracles.USD!, BigInt("268000000000"));
+  rpc.setFeed(msftc.oracles.USD!, BigInt("1420000000"));
+  rpc.setBalance(tslac.token.address, BigInt("3500000"));
   const snapshot = await fetchWalletTokenValues({
     chainId: 8453,
     account: TOKEN_WALLET,
     client: rpc.client,
   });
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "WETH"),
+    snapshot.tokens.find(({ token }) => token.symbol === "AAPLc"),
   ).toMatchObject({ balance: BigInt(0), usdValue: 0 });
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "LINK"),
+    snapshot.tokens.find(({ token }) => token.symbol === "MSFTc"),
   ).toMatchObject({ balance: undefined, usdPrice: 14.2, usdValue: undefined });
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "cbBTC"),
+    snapshot.tokens.find(({ token }) => token.symbol === "TSLAc"),
   ).toMatchObject({
     balance: BigInt("3500000"),
     usdPrice: undefined,
@@ -113,16 +113,16 @@ it("keeps zero, missing balances, and missing prices distinct", async () => {
 
 it("omits balance calls without a wallet and still reads approved USD prices", async () => {
   const rpc = walletTokenRpc();
-  const weth = getSupportedTokens(8453).sellTokens.find(
-    ({ token }) => token.symbol === "WETH",
+  const aaplc = getSupportedTokens(8453).sellTokens.find(
+    ({ token }) => token.symbol === "AAPLc",
   )!;
-  rpc.setFeed(weth.oracles.USD!, BigInt("268000000000"));
+  rpc.setFeed(aaplc.oracles.USD!, BigInt("268000000000"));
   const snapshot = await fetchWalletTokenValues({
     chainId: 8453,
     client: rpc.client,
   });
   expect(
-    snapshot.tokens.find(({ token }) => token.symbol === "WETH"),
+    snapshot.tokens.find(({ token }) => token.symbol === "AAPLc"),
   ).toMatchObject({ balance: undefined, usdPrice: 2680, usdValue: undefined });
   expect(
     rpc.contractCalls.some(({ functionName }) => functionName === "balanceOf"),
@@ -130,7 +130,7 @@ it("omits balance calls without a wallet and still reads approved USD prices", a
 });
 
 it.each([
-  ["stale", BigInt(100), TOKEN_BLOCK_TIME - BigInt(5461), BigInt(1), BigInt(1)],
+  ["stale", BigInt(100), TOKEN_BLOCK_TIME - BigInt(86401), BigInt(1), BigInt(1)],
   ["future", BigInt(100), TOKEN_BLOCK_TIME + BigInt(1), BigInt(1), BigInt(1)],
   ["missing timestamp", BigInt(100), BigInt(0), BigInt(1), BigInt(1)],
   ["zero answer", BigInt(0), TOKEN_BLOCK_TIME, BigInt(1), BigInt(1)],
@@ -141,12 +141,12 @@ it.each([
   "keeps the balance but omits a %s USD estimate",
   async (_label, answer, updatedAt, roundId, answeredInRound) => {
     const rpc = walletTokenRpc();
-    const weth = getSupportedTokens(8453).sellTokens.find(
-      ({ token }) => token.symbol === "WETH",
+    const aaplc = getSupportedTokens(8453).sellTokens.find(
+      ({ token }) => token.symbol === "AAPLc",
     )!;
-    rpc.setBalance(weth.token.address, BigInt("1000000000000000000"));
+    rpc.setBalance(aaplc.token.address, BigInt("100000000"));
     rpc.setFeed(
-      weth.oracles.USD!,
+      aaplc.oracles.USD!,
       answer,
       8,
       updatedAt,
@@ -159,9 +159,9 @@ it.each([
       client: rpc.client,
     });
     expect(
-      snapshot.tokens.find(({ token }) => token.symbol === "WETH"),
+      snapshot.tokens.find(({ token }) => token.symbol === "AAPLc"),
     ).toMatchObject({
-      balance: BigInt("1000000000000000000"),
+      balance: BigInt("100000000"),
       usdPrice: undefined,
       usdValue: undefined,
     });

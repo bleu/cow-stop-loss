@@ -131,49 +131,21 @@ it.each(configuredChainIds)(
     expect(unavailableReason).toBeUndefined();
     expect(buyToken.token).toEqual(USD_TOKENS[chainId]);
     const expectedSells = {
+      // This Stocks Maxxing demo only offers Coinbase tokenized stocks as
+      // sell tokens (see supportedTokens.ts's marketHours filter), not
+      // Base's broader reviewed crypto catalog.
       8453: [
-        "0x0b3e328455c4059eeb9e3f84b5543f74e24e7e1b",
-        "0x1a35ee4640b0a3b87705b0a4b45d227ba60ca2ad",
-        "0x22e6966b799c4d5b13be962e1d117b56327fda66",
-        "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b",
-        "0x23ee2343b892b1bb63503a4fabc840e0e2c6810f",
-        "0x2da56acb9ea78330f947bd57c54119debda7af71",
-        "0x311935cd80b76769bf2ecc9d8ab7635b2139cf82",
-        "0x4200000000000000000000000000000000000006",
-        "0x4bfaa776991e85e5f8b1255461cbbd216cfc714f",
-        "0x4ed4e862860bed51a9570b96d89af5e1b0efefed",
-        "0x63706e401c06ac8513145b7687a14804d17f814b",
-        "0x696f9436b67233384889472cd7cd58a6fb5df4f1",
-        "0x6985884c4392d348587b19cb9eaaf157f13271cd",
-        "0x7c298664bd6582f6f264c2cb5a4b9cc09b6e3889",
-        "0x88fb150bdc53a65fe94dea0c9ba0a6daf8c6e196",
-        "0x940181a94a35a4569e4529a3cdfb74e38fd98631",
-        "0x994ac01750047b9d35431a7ae4ed312ee955e030",
-        "0x9e1028f5f1d5ede59748ffcee5532509976840e0",
-        "0x9eaf8c1e34f05a589eda6bafdf391cf6ad3cb239",
-        "0xa88594d404727625a9437c3f886c7643872296ae",
-        "0xab36452dbac151be02b16ca17d8919826072f64a",
-        "0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf",
-        "0xb20000000000000000000019f6e7c675b73c2e4d",
-        "0xb2000000000000000000001e800a7f5189430cd0",
-        "0xb200000000000000000000397293cb8cda9a10c5",
-        "0xb2000000000000000000004884b426556b92883d",
-        "0xb2000000000000000000004aff16039ba04bdfbc",
-        "0xb20000000000000000000078ee7ce2fe4908108c",
-        "0xb2000000000000000000007b9fcbd005511acbd5",
-        "0xb2000000000000000000008501b13360000cb2ec",
-        "0xb2000000000000000000008bc8786b856e61707c",
-        "0xb200000000000000000000ab99cfa739e253872b",
-        "0xb200000000000000000000c2e324d24d7eecd1fb",
-        "0xb200000000000000000000d9192b6b456483c2e8",
-        "0xb358489d5d92641edb4d8ee8063f8005964346ba",
-        "0xb4fde59a779991bfb6a52253b51947828b982be3",
-        "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
-        "0xcb17c9db87b595717c857a08468793f5bab6445f",
-        "0xcb585250f852c6c6bf90434ab21a00f02833a4af",
-        "0xcbada732173e39521cdbe8bf59a6dc85a9fc7b8c",
-        "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-        "0xcbd06e5a2b0c65597161de254aa074e489deb510",
+        "0xb20000000000000000000019f6e7c675b73c2e4d", // CRCLc
+        "0xb2000000000000000000001e800a7f5189430cd0", // TSLAc
+        "0xb200000000000000000000397293cb8cda9a10c5", // SNDKc
+        "0xb2000000000000000000004884b426556b92883d", // MSTRc
+        "0xb2000000000000000000004aff16039ba04bdfbc", // INTCc
+        "0xb20000000000000000000078ee7ce2fe4908108c", // NVDAc
+        "0xb2000000000000000000007b9fcbd005511acbd5", // SPCXc
+        "0xb2000000000000000000008bc8786b856e61707c", // METAc
+        "0xb200000000000000000000ab99cfa739e253872b", // MSFTc
+        "0xb200000000000000000000c2e324d24d7eecd1fb", // AAPLc
+        "0xb200000000000000000000d9192b6b456483c2e8", // AMZNc
       ],
     };
     const addresses = sellTokens.map(({ token }) =>
@@ -194,10 +166,6 @@ it.each(configuredChainIds)(
         )?.assetClass,
       ).toBe("volatile");
     }
-    if (chainId === 8453)
-      expect(sellTokens[0].token.address).toBe(
-        "0x4200000000000000000000000000000000000006",
-      );
     for (const sell of sellTokens) {
       const quote = sell.oracles.ETH && buyToken.oracles.ETH ? "ETH" : "USD";
       expect(sell.oracles[quote]).toBeDefined();

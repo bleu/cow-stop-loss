@@ -72,6 +72,13 @@ export function getSupportedTokens(chainId: ChainId): SupportedTokens {
       token.assetClass !== "volatile"
     )
       return false;
+    // This Stocks Maxxing demo only offers Coinbase tokenized stocks as sell
+    // tokens, not Base's broader crypto catalog - marketHours is only ever
+    // set on the stock-session (us_equities_24/5) oracle approvals.
+    const isStockToken = Object.values(
+      findTokenOracleApprovals(chainId, token.address),
+    ).some((approval) => approval?.marketHours);
+    if (!isStockToken) return false;
     const oracles = findTokenOracles(chainId, token.address);
     return Boolean(
       (oracles.ETH && buyOracles.ETH) || (oracles.USD && buyOracles.USD),
