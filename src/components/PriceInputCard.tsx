@@ -66,7 +66,7 @@ function PriceInputCardComponent({ disabled }: { disabled?: boolean }) {
                             (
                               (1 - Number(triggerPrice) / marketPrice) *
                               100
-                            ).toFixed(8),
+                            ).toFixed(4),
                           ),
                         )
                       : "",

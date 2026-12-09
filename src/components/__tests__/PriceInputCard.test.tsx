@@ -569,3 +569,22 @@ it("reserves the market quote row while no oracle price is available", async () 
     }),
   );
 });
+
+it("shows 0 instead of rounding dust when switching to % drop at the market price", async () => {
+  marketPrice = 906.89654321;
+  const user = userEvent.setup();
+  render(
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <PriceForm />
+    </SWRConfig>,
+  );
+  await user.click(
+    await screen.findByRole("button", {
+      name: /Set trigger to current market price/,
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "% drop" }));
+  expect(screen.getByRole("textbox", { name: "Price drop (%)" })).toHaveValue(
+    "0",
+  );
+});

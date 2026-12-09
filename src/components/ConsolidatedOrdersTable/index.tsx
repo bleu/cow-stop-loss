@@ -64,7 +64,7 @@ function OrdersHeading({ children }: { children?: React.ReactNode }) {
     <div className="rescue-panel-heading rescue-portfolio-heading">
       <div className="rescue-portfolio-title">
         <h2 id="orders-title" className="rescue-card-title text-primary">
-          Portolio · Your orders
+          Portfolio · Your orders
         </h2>
       </div>
       {children}
