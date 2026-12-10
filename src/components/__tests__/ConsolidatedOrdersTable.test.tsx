@@ -521,7 +521,7 @@ test("shows the portfolio heading without table controls when the wallet is disc
 
   const title = screen.getByRole("heading", {
     level: 2,
-    name: "Portolio · Your orders",
+    name: "Portfolio · Your orders",
   });
   expect(title).toHaveAttribute("id", "orders-title");
   expect(title.parentElement).toHaveClass("rescue-portfolio-title");
@@ -597,7 +597,7 @@ test("fills the empty orders viewport with heading controls outside its scroll a
   );
   const title = screen.getByRole("heading", {
     level: 2,
-    name: "Portolio · Your orders",
+    name: "Portfolio · Your orders",
   });
   expect(title).toHaveAttribute("id", "orders-title");
   expect(title).toHaveClass("rescue-card-title", "text-primary");

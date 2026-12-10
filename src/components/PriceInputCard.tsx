@@ -11,6 +11,15 @@ import { formatMarketPriceForInput } from "#/utils/priceFormatting";
 
 import { InfoTooltip } from "./ui/tooltip";
 
+// The market price is rounded when copied into the trigger field, which leaves
+// rounding dust (e.g. 8e-8) in the derived drop. A fixed epsilon doesn't track
+// formatMarketPriceForInput's precision, which varies with price magnitude, so
+// compare against the value actually displayed/copied instead.
+function dropPercentForInput(trigger: number, market: number) {
+  if (Number(formatMarketPriceForInput(market)) === trigger) return "0";
+  return String(Number(((1 - trigger / market) * 100).toFixed(8)));
+}
+
 export const PriceInputCard = memo(PriceInputCardComponent);
 
 function PriceInputCardComponent({ disabled }: { disabled?: boolean }) {
@@ -61,14 +70,7 @@ function PriceInputCardComponent({ disabled }: { disabled?: boolean }) {
                 if (value === "percent")
                   setPercent(
                     marketPrice && Number(triggerPrice) > 0
-                      ? String(
-                          Number(
-                            (
-                              (1 - Number(triggerPrice) / marketPrice) *
-                              100
-                            ).toFixed(8),
-                          ),
-                        )
+                      ? dropPercentForInput(Number(triggerPrice), marketPrice)
                       : "",
                   );
                 setMode(value);

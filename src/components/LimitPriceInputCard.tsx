@@ -5,6 +5,7 @@ import { useFormContext, useWatch } from "react-hook-form";
 import {
   calculateLimitPrice,
   calculateSlippagePercent,
+  effectiveLimitPrice,
 } from "#/lib/calculateAmounts";
 import { TOOLTIP_DESCRIPTIONS } from "#/lib/tooltipDescriptions";
 import { SwapData } from "#/lib/types";
@@ -36,6 +37,7 @@ export function LimitPriceInputCard({
     price,
     tokenBuy,
     tokenSell,
+    amountSell,
   ] = useWatch({
     control,
     name: [
@@ -45,6 +47,7 @@ export function LimitPriceInputCard({
       "limitPrice",
       "tokenBuy",
       "tokenSell",
+      "amountSell",
     ],
   });
   let limitPrice = "";
@@ -65,13 +68,19 @@ export function LimitPriceInputCard({
     if (error instanceof Error && !error.message.startsWith("Trigger price"))
       calculationError = error.message;
   }
+  const displayLimitPrice = effectiveLimitPrice({
+    limitPrice,
+    amount: amountSell,
+    sellDecimals: tokenSell?.decimals,
+    buyDecimals: tokenBuy?.decimals,
+  });
   const pair =
     tokenBuy && tokenSell ? `${tokenBuy.symbol} per ${tokenSell.symbol}` : "";
   const value =
     view === "price"
       ? limitPriceSource === "price"
         ? (price ?? "")
-        : formatInputAmount(limitPrice)
+        : formatInputAmount(displayLimitPrice)
       : limitPriceSource === "price"
         ? formatInputAmount(slippage)
         : slippagePercent;
@@ -162,7 +171,7 @@ export function LimitPriceInputCard({
             >
               {view === "price"
                 ? `Slippage: ${slippage ? `${formatInputAmount(slippage)}%` : "--"}`
-                : `Limit ≈ ${limitPrice ? `${formatTokenAmount(limitPrice)} ${pair}` : "--"}`}
+                : `Limit ≈ ${displayLimitPrice ? `${formatTokenAmount(displayLimitPrice)} ${pair}` : "--"}`}
             </button>
             {defaultSlippage ? (
               <span className="flex h-5 shrink-0 items-center text-[11px]">
