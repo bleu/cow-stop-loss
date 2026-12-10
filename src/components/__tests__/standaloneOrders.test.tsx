@@ -1537,7 +1537,7 @@ test("keeps the order builder and orders panel in normal flow on mobile", async 
     name: "Create stop-loss order",
   });
   const ordersPanel = screen.getByRole("region", {
-    name: "Portolio · Your orders",
+    name: "Portfolio · Your orders",
   });
   expect(formPanel).toContainElement(
     screen.getByRole("textbox", { name: "Sell amount" }),
@@ -1621,7 +1621,7 @@ test("keeps the legacy list route scoped to the connected account", async () => 
     `/1/${wallet}/stop-loss-1`,
   );
   expect(
-    screen.getByRole("heading", { name: "Portolio · Your orders" }),
+    screen.getByRole("heading", { name: "Portfolio · Your orders" }),
   ).toBeInTheDocument();
   expect(
     screen.getByRole("button", {
@@ -2091,7 +2091,7 @@ test("keeps successful chains visible and retries a failed chain", async () => {
     }),
   ).toBeInTheDocument();
   const ordersPanel = screen.getByRole("region", {
-    name: "Portolio · Your orders",
+    name: "Portfolio · Your orders",
   });
   const warning = within(ordersPanel).getByRole("button", {
     name: "Order availability warnings",
@@ -2161,7 +2161,7 @@ test("does not show an API outage as an empty order list", async () => {
   await connectBrowserWallet();
 
   const ordersPanel = screen.getByRole("region", {
-    name: "Portolio · Your orders",
+    name: "Portfolio · Your orders",
   });
   const warning = await within(ordersPanel).findByRole("button", {
     name: "Order availability warnings",

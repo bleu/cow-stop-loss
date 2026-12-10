@@ -569,3 +569,44 @@ it("reserves the market quote row while no oracle price is available", async () 
     }),
   );
 });
+
+it("shows 0 instead of rounding dust when switching to % drop at the market price", async () => {
+  marketPrice = 906.89654321;
+  const user = userEvent.setup();
+  render(
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <PriceForm />
+    </SWRConfig>,
+  );
+  await user.click(
+    await screen.findByRole("button", {
+      name: /Set trigger to current market price/,
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "% drop" }));
+  expect(screen.getByRole("textbox", { name: "Price drop (%)" })).toHaveValue(
+    "0",
+  );
+});
+
+it("shows 0 at the market price even where display precision leaves larger dust", async () => {
+  // Prices just above 1 round to only 4 decimal places (precisionForAmount),
+  // leaving dust well above a fixed epsilon - this must compare against the
+  // actually-displayed value instead, not a fixed threshold.
+  marketPrice = 1.000031;
+  const user = userEvent.setup();
+  render(
+    <SWRConfig value={{ provider: () => new Map() }}>
+      <PriceForm />
+    </SWRConfig>,
+  );
+  await user.click(
+    await screen.findByRole("button", {
+      name: /Set trigger to current market price/,
+    }),
+  );
+  await user.click(screen.getByRole("button", { name: "% drop" }));
+  expect(screen.getByRole("textbox", { name: "Price drop (%)" })).toHaveValue(
+    "0",
+  );
+});
