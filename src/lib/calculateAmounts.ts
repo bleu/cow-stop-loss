@@ -138,10 +138,17 @@ export function effectiveLimitPrice({
   buyDecimals,
 }: {
   limitPrice: string;
-  amount: string;
-  sellDecimals: number;
-  buyDecimals: number;
+  amount?: string;
+  sellDecimals?: number;
+  buyDecimals?: number;
 }): string {
+  if (
+    !limitPrice ||
+    !amount ||
+    sellDecimals === undefined ||
+    buyDecimals === undefined
+  )
+    return limitPrice;
   try {
     const limit = parseUnits(limitPrice, 22);
     const sellAmount = parsePositiveDecimal(amount, sellDecimals, "Amount");

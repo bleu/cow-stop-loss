@@ -68,15 +68,12 @@ export function LimitPriceInputCard({
     if (error instanceof Error && !error.message.startsWith("Trigger price"))
       calculationError = error.message;
   }
-  const displayLimitPrice =
-    limitPrice && tokenSell && tokenBuy && amountSell
-      ? effectiveLimitPrice({
-          limitPrice,
-          amount: amountSell,
-          sellDecimals: tokenSell.decimals,
-          buyDecimals: tokenBuy.decimals,
-        })
-      : limitPrice;
+  const displayLimitPrice = effectiveLimitPrice({
+    limitPrice,
+    amount: amountSell,
+    sellDecimals: tokenSell?.decimals,
+    buyDecimals: tokenBuy?.decimals,
+  });
   const pair =
     tokenBuy && tokenSell ? `${tokenBuy.symbol} per ${tokenSell.symbol}` : "";
   const value =

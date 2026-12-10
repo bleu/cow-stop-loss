@@ -415,4 +415,17 @@ describe("effectiveLimitPrice", () => {
       effectiveLimitPrice({ limitPrice: "900", amount: "", ...tokens }),
     ).toBe("900");
   });
+
+  it("falls back to the intended price when a token isn't selected yet", () => {
+    expect(effectiveLimitPrice({ limitPrice: "900", amount: "1" })).toBe(
+      "900",
+    );
+    expect(
+      effectiveLimitPrice({
+        limitPrice: "900",
+        amount: "1",
+        sellDecimals: 18,
+      }),
+    ).toBe("900");
+  });
 });
