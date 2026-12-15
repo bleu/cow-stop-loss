@@ -11,11 +11,11 @@ test("lets a visitor read the terms summary without connecting a wallet", () => 
     screen.getByRole("heading", { level: 1, name: "Terms of use" }),
   ).toBeVisible();
   expect(screen.getByText(/Last updated:/)).toHaveTextContent(
-    "Last updated: 2026-11-17",
+    "Last updated: 2026-12-15",
   );
   const summary = screen.getByRole("region", { name: "Summary (TL;DR)" });
   expect(summary).toHaveAttribute("id", "summary");
-  expect(within(summary).getAllByRole("listitem")).toHaveLength(7);
+  expect(within(summary).getAllByRole("listitem")).toHaveLength(9);
   expect(summary).toHaveTextContent(
     'CoW Air Rescue is experimental and provided "as is", without warranty.',
   );
