@@ -68,7 +68,7 @@ test("provides the complete terms with linked risks, fees, privacy, and contact 
     ).toHaveAttribute("href", `#${id}`);
   }
   const risks = screen.getByRole("region", { name: "6. Risks" });
-  expect(within(risks).getAllByRole("listitem")).toHaveLength(14);
+  expect(within(risks).getAllByRole("listitem")).toHaveLength(16);
   expect(risks).toHaveTextContent(
     "CoW Protocol contracts have undergone audits.",
   );
