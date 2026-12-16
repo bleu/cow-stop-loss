@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { TERMS_LAST_UPDATED } from "#/lib/terms";
+import { TERMS_LAST_UPDATED, TERMS_PUBLISHED } from "#/lib/terms";
 
 export default function TermsPage() {
   return (
@@ -11,6 +11,17 @@ export default function TermsPage() {
           <p className="text-muted-foreground">
             Last updated:{" "}
             <time dateTime={TERMS_LAST_UPDATED}>{TERMS_LAST_UPDATED}</time>
+            {" · "}Published:{" "}
+            <time dateTime={TERMS_PUBLISHED}>{TERMS_PUBLISHED}</time>
+          </p>
+          <p className="text-muted-foreground">
+            These Terms describe the Interface as of the dates above. Supported
+            networks, tokens, and features change over time. The current state,
+            and the history of every change, is in the{" "}
+            <a href="https://github.com/bleu/cow-stop-loss">
+              public repository
+            </a>
+            .
           </p>
         </header>
         <section
@@ -40,8 +51,14 @@ export default function TermsPage() {
             <li>
               Separate parties. bleu builds this interface. CoW Protocol,
               governed by CoW DAO, matches and settles trades. Oracle providers
-              supply price feeds. We do not control CoW Protocol or oracle
-              providers.
+              supply price feeds. Token issuers create the tokens. We do not
+              control CoW Protocol, oracle providers, or token issuers.
+            </li>
+            <li>
+              Stock Tokens. Some supported tokens are tokenized stocks (Stock
+              Tokens). They are not shares and give you no shareholder rights.
+              Their price feeds update only during the 24/5 US equities session,
+              so an order may not trigger while a feed is stale.
             </li>
             <li>
               Limits. This interface limits new orders to USD 10k, based on the
@@ -207,6 +224,22 @@ export default function TermsPage() {
               issues in their own contracts, including wrapped assets.
             </li>
             <li>
+              Stock Token and market-hours risk. Stock Tokens are blockchain
+              tokens that track the price of a stock. They are not shares and
+              give you no shareholder rights, dividends, or voting rights. Their
+              price feeds update only during the 24/5 US equities session. While
+              a feed is stale, your order cannot trigger. It can also still
+              execute after the market closes, if the last price is within the
+              order&apos;s freshness timeout. The token price on-chain can
+              differ from the price of the underlying stock.
+            </li>
+            <li>
+              Issuer risk. A token issuer can pause, restrict, or change its
+              tokens, or fail to honor them. Some tokens may have their own
+              terms and eligibility rules, which apply to you in addition to
+              these Terms.
+            </li>
+            <li>
               Smart contract risk. The Interface relies on smart contracts,
               including Composable CoW, CowShed, and CoW Protocol settlement
               contracts. They can contain bugs or be exploited. CoW Protocol
@@ -350,9 +383,9 @@ export default function TermsPage() {
         <TermsSection id="third-parties" title="11. Third-party services">
           <p>
             The Interface depends on services we do not control, including CoW
-            Protocol, oracle providers, wallet providers, and RPC providers.
-            Their own terms apply, and we are not responsible for their
-            performance or failures.
+            Protocol, oracle providers, token issuers, wallet providers, and RPC
+            providers. Their own terms apply, and we are not responsible for
+            their performance or failures.
           </p>
         </TermsSection>
         <TermsSection id="source" title="12. Open source">
