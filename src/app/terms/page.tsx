@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { TERMS_LAST_UPDATED } from "#/lib/terms";
+import { TERMS_LAST_UPDATED, TERMS_PUBLISHED } from "#/lib/terms";
 
 export default function TermsPage() {
   return (
@@ -11,6 +11,17 @@ export default function TermsPage() {
           <p className="text-muted-foreground">
             Last updated:{" "}
             <time dateTime={TERMS_LAST_UPDATED}>{TERMS_LAST_UPDATED}</time>
+            {" · "}Published:{" "}
+            <time dateTime={TERMS_PUBLISHED}>{TERMS_PUBLISHED}</time>
+          </p>
+          <p className="text-muted-foreground">
+            These Terms describe the Interface as of the dates above. Supported
+            networks, tokens, and features change over time. The current state,
+            and the history of every change, is in the{" "}
+            <a href="https://github.com/bleu/cow-stop-loss">
+              public repository
+            </a>
+            .
           </p>
         </header>
         <section
@@ -40,13 +51,23 @@ export default function TermsPage() {
             <li>
               Separate parties. bleu builds this interface. CoW Protocol,
               governed by CoW DAO, matches and settles trades. Oracle providers
-              supply price feeds. We do not control CoW Protocol or oracle
-              providers.
+              supply price feeds. Token issuers create the Stock Tokens. We do
+              not control CoW Protocol, oracle providers, or token issuers.
+            </li>
+            <li>
+              Stock Tokens. This version is for Coinbase tokenized stocks on
+              Base. Stock Tokens are not shares and give you no shareholder
+              rights. Their price feeds update only during the 24/5 US equities
+              session, so an order may not trigger while a feed is stale.
             </li>
             <li>
               Limits. This interface limits new orders to USD 10k, based on the
-              oracle price at creation. Only tokens and networks in the current
+              oracle price at creation. Only the Base tokens in the current
               catalog are supported.
+            </li>
+            <li>
+              Not for US users. You may not use this interface if you are in the
+              United States, are a U.S. person, or are in a sanctioned country.
             </li>
             <li>
               Fees. This interface charges no fee today. Network gas and CoW
@@ -82,8 +103,8 @@ export default function TermsPage() {
         <TermsSection id="about" title="1. About these Terms">
           <p>
             These Terms govern your use of the website at{" "}
-            <a href="https://cow.airrescue.bleu.builders">
-              https://cow.airrescue.bleu.builders
+            <a href="https://air-rescue-stocks.bleu.blue">
+              https://air-rescue-stocks.bleu.blue
             </a>{" "}
             (the &quot;Interface&quot;), provided by BLEU LTDA.
             (&quot;bleu&quot;, &quot;we&quot;, &quot;us&quot;). They form an
@@ -96,7 +117,8 @@ export default function TermsPage() {
         >
           <p>
             The Interface helps you create, view, and cancel conditional
-            stop-loss orders on CoW Protocol. When you place an order, your
+            stop-loss orders on CoW Protocol for Coinbase tokenized stocks
+            (&quot;Stock Tokens&quot;) on Base. When you place an order, your
             wallet signs transactions that set up the order through Composable
             CoW, CowShed, and a Poller schedule. Once the oracle condition is
             met, CoW Protocol&apos;s independent solvers may match and settle
@@ -122,12 +144,14 @@ export default function TermsPage() {
               orders.
             </li>
             <li>
-              Only tokens with an approved oracle price feed route are
-              supported. See the{" "}
-              <a href="https://github.com/bleu/cow-stop-loss/blob/main/docs/token-catalog.md">
+              This version supports Base only. You can sell the Coinbase Stock
+              Tokens listed in the app, and only those with an approved oracle
+              price feed route. The{" "}
+              <a href="https://github.com/bleu/cow-stop-loss/blob/demo/stocks-maxxing-base-only/docs/token-catalog.md">
                 token catalog
-              </a>
-              .
+              </a>{" "}
+              in the repository also lists tokens and networks that are not
+              available in this version.
             </li>
             <li>
               We may pause or discontinue the Interface. Orders already on-chain
@@ -147,6 +171,17 @@ export default function TermsPage() {
               You are not located in, or a resident or national of, a country or
               region under comprehensive sanctions (including those of the UN,
               EU, UK, and US), and you are not on any sanctions list.
+            </li>
+            <li>
+              You are not located in the United States and are not a U.S. person
+              (including a U.S. citizen or resident, or an entity organized in
+              the United States). The Interface does not offer trading to users
+              in the United States, and we block access from the United States
+              and from countries under OFAC sanctions.
+            </li>
+            <li>
+              You do not use a VPN or any other means to hide your location or
+              get around these restrictions.
             </li>
             <li>Using the Interface is legal where you are.</li>
           </ul>
@@ -207,6 +242,22 @@ export default function TermsPage() {
               issues in their own contracts, including wrapped assets.
             </li>
             <li>
+              Stock Token and market-hours risk. Stock Tokens are blockchain
+              tokens that track the price of a stock. They are not shares and
+              give you no shareholder rights, dividends, or voting rights. Their
+              price feeds update only during the 24/5 US equities session. While
+              a feed is stale, your order cannot trigger. It can also still
+              execute after the market closes, if the last price is within the
+              order&apos;s freshness timeout. The token price on-chain can
+              differ from the price of the underlying stock.
+            </li>
+            <li>
+              Issuer risk. A token issuer can pause, restrict, or change its
+              tokens, or fail to honor them. Stock Tokens may have their own
+              terms and eligibility rules, which apply to you in addition to
+              these Terms.
+            </li>
+            <li>
               Smart contract risk. The Interface relies on smart contracts,
               including Composable CoW, CowShed, and CoW Protocol settlement
               contracts. They can contain bugs or be exploited. CoW Protocol
@@ -248,8 +299,8 @@ export default function TermsPage() {
             <li>
               Phishing. We will never ask for your seed phrase or private key.
               Only use the Interface at{" "}
-              <a href="https://cow.airrescue.bleu.builders">
-                https://cow.airrescue.bleu.builders
+              <a href="https://air-rescue-stocks.bleu.blue">
+                https://air-rescue-stocks.bleu.blue
               </a>
               .
             </li>
@@ -350,9 +401,9 @@ export default function TermsPage() {
         <TermsSection id="third-parties" title="11. Third-party services">
           <p>
             The Interface depends on services we do not control, including CoW
-            Protocol, oracle providers, wallet providers, and RPC providers.
-            Their own terms apply, and we are not responsible for their
-            performance or failures.
+            Protocol, oracle providers, token issuers, wallet providers, and RPC
+            providers. Their own terms apply, and we are not responsible for
+            their performance or failures.
           </p>
         </TermsSection>
         <TermsSection id="source" title="12. Open source">
