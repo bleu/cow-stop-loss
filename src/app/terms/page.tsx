@@ -147,7 +147,7 @@ export default function TermsPage() {
               This version supports Base only. You can sell the Coinbase Stock
               Tokens listed in the app, and only those with an approved oracle
               price feed route. The{" "}
-              <a href="https://github.com/bleu/cow-stop-loss/blob/main/docs/token-catalog.md">
+              <a href="https://github.com/bleu/cow-stop-loss/blob/demo/stocks-maxxing-base-only/docs/token-catalog.md">
                 token catalog
               </a>{" "}
               in the repository also lists tokens and networks that are not
