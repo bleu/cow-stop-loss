@@ -398,7 +398,7 @@ describe("effectiveLimitPrice", () => {
     expect(
       effectiveLimitPrice({
         limitPrice: "906.896549",
-        amount: "0.001",
+        sellAmount: "0.001",
         ...tokens,
       }),
     ).toBe("906.897");
@@ -406,24 +406,24 @@ describe("effectiveLimitPrice", () => {
 
   it("keeps an exactly representable price unchanged", () => {
     expect(
-      effectiveLimitPrice({ limitPrice: "900", amount: "1", ...tokens }),
+      effectiveLimitPrice({ limitPrice: "900", sellAmount: "1", ...tokens }),
     ).toBe("900");
   });
 
   it("falls back to the intended price when the amount is unusable", () => {
     expect(
-      effectiveLimitPrice({ limitPrice: "900", amount: "", ...tokens }),
+      effectiveLimitPrice({ limitPrice: "900", sellAmount: "", ...tokens }),
     ).toBe("900");
   });
 
   it("falls back to the intended price when a token isn't selected yet", () => {
-    expect(effectiveLimitPrice({ limitPrice: "900", amount: "1" })).toBe(
+    expect(effectiveLimitPrice({ limitPrice: "900", sellAmount: "1" })).toBe(
       "900",
     );
     expect(
       effectiveLimitPrice({
         limitPrice: "900",
-        amount: "1",
+        sellAmount: "1",
         sellDecimals: 18,
       }),
     ).toBe("900");

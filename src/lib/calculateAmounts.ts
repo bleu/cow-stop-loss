@@ -88,6 +88,18 @@ export function calculateSlippagePercent(
   return formatUnits(((trigger - limit) * parseUnits("100", 18)) / trigger, 18);
 }
 
+/** Buy amount in token units, rounded up. `limit` has 22 decimals. */
+function roundedBuyAmount(
+  sellUnits: bigint,
+  limit: bigint,
+  sellDecimals: number,
+  buyDecimals: number,
+) {
+  const numerator = sellUnits * limit * parseUnits("1", buyDecimals);
+  const denominator = parseUnits("1", sellDecimals + 22);
+  return (numerator + denominator - BigInt(1)) / denominator;
+}
+
 export function calculateAmounts({
   isSellOrder,
   amount,
@@ -110,10 +122,12 @@ export function calculateAmounts({
     22,
   );
   const sellAmount = parsePositiveDecimal(amount, sellDecimals, "Amount");
-  const buyNumerator = sellAmount * limit * parseUnits("1", buyDecimals);
-  const buyDenominator = parseUnits("1", sellDecimals + 22);
-  const buyAmount =
-    (buyNumerator + buyDenominator - BigInt(1)) / buyDenominator;
+  const buyAmount = roundedBuyAmount(
+    sellAmount,
+    limit,
+    sellDecimals,
+    buyDecimals,
+  );
 
   if (sellAmount === BigInt(0) || buyAmount === BigInt(0)) {
     throw new Error("Amount is too small for this token's precision");
@@ -133,35 +147,35 @@ export function calculateAmounts({
  */
 export function effectiveLimitPrice({
   limitPrice,
-  amount,
+  sellAmount,
   sellDecimals,
   buyDecimals,
 }: {
   limitPrice: string;
-  amount?: string;
+  sellAmount?: string;
   sellDecimals?: number;
   buyDecimals?: number;
 }): string {
   if (
     !limitPrice ||
-    !amount ||
+    !sellAmount ||
     sellDecimals === undefined ||
     buyDecimals === undefined
   )
     return limitPrice;
   try {
     const limit = parseUnits(limitPrice, 22);
-    const sellAmount = parsePositiveDecimal(amount, sellDecimals, "Amount");
-    const buyDenominator = parseUnits("1", sellDecimals + 22);
-    const buyAmount =
-      (sellAmount * limit * parseUnits("1", buyDecimals) +
-        buyDenominator -
-        BigInt(1)) /
-      buyDenominator;
+    const sellUnits = parsePositiveDecimal(sellAmount, sellDecimals, "Amount");
+    const buyAmount = roundedBuyAmount(
+      sellUnits,
+      limit,
+      sellDecimals,
+      buyDecimals,
+    );
     if (buyAmount === BigInt(0)) return limitPrice;
     return formatUnits(
       (buyAmount * parseUnits("1", sellDecimals + 18)) /
-        (sellAmount * parseUnits("1", buyDecimals)),
+        (sellUnits * parseUnits("1", buyDecimals)),
       18,
     );
   } catch {

@@ -15,9 +15,11 @@ import { Form } from "../ui/form";
 function LimitForm({
   onSubmit,
   missingToken,
+  values,
 }: {
   onSubmit: (data: SwapData) => void;
   missingToken?: "sell" | "buy";
+  values?: Partial<SwapData>;
 }) {
   const { sellTokens, buyToken } = getSupportedTokens(1);
   const [defaultSlippage, setDefaultSlippage] = useState(true);
@@ -29,6 +31,7 @@ function LimitForm({
       limitPrice: "",
       tokenSell: missingToken === "sell" ? undefined : sellTokens[0].token,
       tokenBuy: missingToken === "buy" ? undefined : buyToken.token,
+      ...values,
     },
   });
   return (
@@ -280,3 +283,30 @@ it.each(["", ".", "96"])(
     );
   },
 );
+
+it("shows the limit price implied by the rounded-up buy amount", () => {
+  render(
+    <LimitForm
+      onSubmit={jest.fn()}
+      values={{
+        strikePrice: "906.896549",
+        slippagePercent: "0",
+        amountSell: "0.001",
+        tokenSell: {
+          address: "0x1111111111111111111111111111111111111111",
+          symbol: "SELL",
+          decimals: 18,
+        },
+        tokenBuy: {
+          address: "0x2222222222222222222222222222222222222222",
+          symbol: "BUY",
+          decimals: 6,
+        },
+      }}
+    />,
+  );
+
+  expect(screen.getByRole("textbox", { name: "Limit price" })).toHaveValue(
+    "906.897",
+  );
+});
