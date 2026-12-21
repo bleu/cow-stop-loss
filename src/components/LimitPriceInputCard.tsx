@@ -70,7 +70,7 @@ export function LimitPriceInputCard({
   }
   const displayLimitPrice = effectiveLimitPrice({
     limitPrice,
-    amount: amountSell,
+    sellAmount: amountSell,
     sellDecimals: tokenSell?.decimals,
     buyDecimals: tokenBuy?.decimals,
   });
